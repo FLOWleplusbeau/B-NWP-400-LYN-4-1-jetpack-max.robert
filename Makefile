@@ -1,0 +1,56 @@
+##
+## EPITECH PROJECT, 2025
+## jetpack
+## File description:
+## Makefile
+##
+
+CC	=	g++
+
+CLIENT_NAME		=	client_bin
+
+CLIENT_SRCS		=	client/src/main.cpp		\
+					client/src/SFML.cpp		\
+					shared/src/Socket.cpp	\
+
+CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
+
+SERVER_NAME 	=	server_bin
+
+SERVER_SRCS		=	server/src/main.cpp		\
+					server/src/Server.cpp	\
+					server/src/Client.cpp	\
+					shared/src/Socket.cpp	\
+
+SERVER_FLAGS	=	
+
+TEST_SRCS	=
+
+TEST_BIN	=	test_bin
+
+TEST_FLAGS	=	-lcriterion --coverage
+
+all:	client_t	server_t
+
+client_t:
+	$(CC) $(CLIENT_SRCS) -o $(CLIENT_NAME) $(CLIENT_FLAGS)
+
+server_t:
+	$(CC) $(SERVER_SRCS) -o $(SERVER_NAME) $(SERVER_FLAGS)
+
+clean:
+	rm	-f	$(OBJ)
+
+fclean:	clean
+	rm -f  $(CLIENT_NAME)
+	rm -f  $(SERVER_NAME)
+	rm -f  $(TEST_BIN)
+	rm -f  $(TEST_BIN)*
+
+tests_run:
+	$(CC) $(TEST_SRCS) $(SRCS) -o $(TEST_BIN) $(TEST_FLAGS)
+	./$(TEST_BIN) --verbose
+	gcovr --exclude-throw-branches --exclude-unreachable-branches \
+	-e ./ -b
+
+re:	fclean	all
