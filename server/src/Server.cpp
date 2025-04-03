@@ -8,6 +8,7 @@
 #include "../include/Client.hpp"
 #include "../include/Server.hpp"
 #include "../../shared/include/Socket.hpp"
+#include <stdexcept>
 #include <iostream>
 
 Server::Server(int port) {
@@ -72,6 +73,7 @@ void Server::serverLoop() {
                     if (bytes <= 2)
                         continue;
                     std::shared_ptr<Client> client = this->getClient(i - 1);
+                    std::cout << "Client " << client->getClientId() << " sent: " << buffer << std::endl;
                     this->broadcastMessage("data from clients " + std::to_string(client->getClientId()) + "\r\n");
                 }
             }
