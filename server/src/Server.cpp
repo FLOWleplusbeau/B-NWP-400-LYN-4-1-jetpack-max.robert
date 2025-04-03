@@ -8,6 +8,7 @@
 #include "../include/Client.hpp"
 #include "../include/Server.hpp"
 #include "../../shared/include/Socket.hpp"
+#include <chrono>
 #include <stdexcept>
 #include <iostream>
 
@@ -47,39 +48,70 @@ void Server::broadcastMessage(const std::string &message) {
 
 void Server::serverLoop() {
     int ret;
+    int left = 0;
+    auto start = std::chrono::high_resolution_clock::now();
 
     while (1) {
-        ret = poll(this->_fds, MAX_CLIENT + 1, -1);
-        if (ret == -1) {
-            perror("poll");
-            return;
-        }
-        for (int i = 0; i <= MAX_CLIENT; i++) {
-            if (this->_fds[i].revents & POLLIN) {
-                if (this->_fds[i].fd == this->_socket.getSocketFd()) {
-                    socklen_t lenAddr = sizeof(this->_addr);
-                    int clientFd = accept(this->getServerSocket(), reinterpret_cast<struct sockaddr *>(&this->_addr), &lenAddr);
-                    if (clientFd < 0) {
-                        throw std::runtime_error("Failed to accept client connection");
-                    }
-                    int clientId = this->_nfds;
-                    std::shared_ptr<Client> client = std::make_shared<Client>(clientFd, clientId);
-                    this->addClient(client);
-                    std::string str = "ID " + std::to_string(client->getClientId()) + "\r\n";
-                    client->sendMessage(str);
-                } else {
-                    char buffer[1024] = {0};
-                    ssize_t bytes = recv(this->_fds[i].fd, buffer, sizeof(buffer), 0);
-                    if (bytes <= 2)
-                        continue;
-                    std::shared_ptr<Client> client = this->getClient(i - 1);
-                    std::cout << "Client " << client->getClientId() << " sent: " << buffer << std::endl;
-                    this->broadcastMessage("data from clients " + std::to_string(client->getClientId()) + "\r\n");
-                }
+        this->handleConnections();
+        auto now = std::chrono::high_resolution_clock::now();
+        std::chrono::duration<double> elapsed = now - start;
+        if (elapsed.count() > 1) {
+            start = now;
+            if (left == 0) {
+                this->broadcastMessage("left\r\n");
+                left = 1;
+            } else {
+                this->broadcastMessage("right\r\n");
+                left = 0;
             }
-            this->_index = i;
         }
     }
+}
+
+void Server::handleConnections() {
+    int ret = poll(this->_fds, MAX_CLIENT + 1, -1);
+
+    if (ret == -1) {
+        perror("poll");
+        return;
+    }
+    for (int i = 0; i < this->_nfds; i++) {
+        if (this->_fds[i].revents & POLLIN) {
+            if (this->_fds[i].fd == this->_socket.getSocketFd()) {
+                handleNewConnection();
+            } else {
+                handleClientMessage(i);
+            }
+        }
+        this->_index = i;
+    }
+}
+
+void Server::handleNewConnection() {
+    socklen_t lenAddr = sizeof(this->_addr);
+    int clientFd = accept(this->getServerSocket(), reinterpret_cast<struct sockaddr *>(&this->_addr), &lenAddr);
+
+    if (clientFd < 0) {
+        throw std::runtime_error("Failed to accept client connection");
+    }
+
+    int clientId = this->_nfds;
+    std::shared_ptr<Client> client = std::make_shared<Client>(clientFd, clientId);
+
+    this->addClient(client);
+    std::string str = "ID " + std::to_string(client->getClientId()) + "\r\n";
+
+    client->sendMessage(str);
+}
+
+void Server::handleClientMessage(int i) {
+    char buffer[1024] = {0};
+    ssize_t bytes = recv(this->_fds[i].fd, buffer, sizeof(buffer), 0);
+    if (bytes <= 2)
+        return;
+    std::shared_ptr<Client> client = this->getClient(i - 1);
+
+    std::cout << "Client " << client->getClientId() << " sent: " << buffer << std::endl;
 }
 
 Server::~Server() {}

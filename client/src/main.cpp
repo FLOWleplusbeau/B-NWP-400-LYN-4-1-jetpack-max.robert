@@ -19,20 +19,27 @@
 #include <arpa/inet.h>
 #include "../../shared/include/Socket.hpp"
 
-void receiveMessage(Socket &clientSocket) {
+void receiveMessage(Socket &clientSocket, SFML &app) {
     while (1) {
-        clientSocket.sendMessage("Hello from client");
         std::string message = clientSocket.receive();
         if (message.empty()) {
             std::cerr << "Server closed the connection." << std::endl;
             break;
         }
-        std::cout << "Message from server: " << message << std::endl;
+
+        if (message == "left\r\n")  {
+            app.setCubePosition(100, 275);
+        }
+        if (message == "right\r\n") {
+            app.setCubePosition(600, 275);
+        }
+        std::cout << "Message from server: " << message << "Size: " << message.length() << std::endl;
     }
 }
 
 int main(int ac, char **av) {
     Socket clientSocket;
+    SFML app;
 
     try {
         int port = (ac > 1) ? std::stoi(av[1]) : 0;
@@ -45,8 +52,7 @@ int main(int ac, char **av) {
         return -1;
     }
 
-    SFML app;
-    std::thread receiveThread(receiveMessage, std::ref(clientSocket));
+    std::thread receiveThread(receiveMessage, std::ref(clientSocket), std::ref(app));
     app.run();
 
     return 0;

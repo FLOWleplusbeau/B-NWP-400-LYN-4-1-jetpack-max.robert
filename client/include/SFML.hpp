@@ -16,6 +16,7 @@ class SFML {
         ~SFML();
 
         void run();
+        void setCubePosition(float x, float y);
 
     private:
         sf::RenderWindow _window;

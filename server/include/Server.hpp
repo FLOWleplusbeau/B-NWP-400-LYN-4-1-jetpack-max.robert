@@ -37,7 +37,9 @@ class Server {
         struct sockaddr_in _addr;
         std::vector<std::shared_ptr<Client>> _clientsList;
         int _nfds;
-
+        void handleConnections();
+        void handleNewConnection();
+        void handleClientMessage(int i);
 };
 
 #endif //BS_SERVER_HPP

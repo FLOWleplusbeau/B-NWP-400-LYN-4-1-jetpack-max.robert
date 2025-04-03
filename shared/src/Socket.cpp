@@ -82,7 +82,7 @@ int Socket::getSocketFd() const {
 
 std::string Socket::receive(size_t bufferSize) {
     std::vector<char> buffer(bufferSize);
-    ssize_t bytesRead = read(this->_fd , buffer.data(), bufferSize);
+    ssize_t bytesRead = recv(this->_fd , buffer.data(), bufferSize, 0);
     if (bytesRead < 0) {
         throw std::runtime_error("Read error");
     }

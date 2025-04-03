@@ -12,10 +12,9 @@ SFML::SFML() : _cubeSpeed(5.0f) {
     _window.create(sf::VideoMode(800, 600), "Cube Movement");
     _window.setFramerateLimit(60);
 
-    // Initialize the cube
     _cube.setSize(sf::Vector2f(50, 50));
     _cube.setFillColor(sf::Color::Blue);
-    _cube.setPosition(375, 275); // Center of the window
+    _cube.setPosition(375, 275);
 }
 
 SFML::~SFML() {
@@ -77,4 +76,8 @@ void SFML::render() {
     _window.clear(sf::Color::Black);
     _window.draw(_cube);
     _window.display();
+}
+
+void SFML::setCubePosition(float x, float y) {
+    _cube.setPosition(x, y);
 }
