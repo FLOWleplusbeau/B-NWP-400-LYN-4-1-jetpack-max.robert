@@ -7,7 +7,7 @@
 
 CC	=	g++
 
-CLIENT_NAME		=	client_bin
+CLIENT_NAME		=	jetpack_client
 
 CLIENT_SRCS		=	client/src/main.cpp		\
 					client/src/SFML.cpp		\
@@ -15,20 +15,20 @@ CLIENT_SRCS		=	client/src/main.cpp		\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
-SERVER_NAME 	=	server_bin
+SERVER_NAME 	=	jetpack_server
 
 SERVER_SRCS		=	server/src/main.cpp		\
 					server/src/Server.cpp	\
 					server/src/Client.cpp	\
 					shared/src/Socket.cpp	\
 
-SERVER_FLAGS	=	
+SERVER_FLAGS	=
 
-TEST_SRCS	=
+TEST_SRCS		=
 
-TEST_BIN	=	test_bin
+TEST_BIN		=	test_bin
 
-TEST_FLAGS	=	-lcriterion --coverage
+TEST_FLAGS		=	-lcriterion --coverage
 
 all:	client	server
 
