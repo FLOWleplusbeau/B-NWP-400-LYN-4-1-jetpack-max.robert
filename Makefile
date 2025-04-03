@@ -30,12 +30,12 @@ TEST_BIN	=	test_bin
 
 TEST_FLAGS	=	-lcriterion --coverage
 
-all:	client_t	server_t
+all:	client	server
 
-client_t:
+client:	$(CLIENT_SRCS)
 	$(CC) $(CLIENT_SRCS) -o $(CLIENT_NAME) $(CLIENT_FLAGS)
 
-server_t:
+server:	$(SERVER_SRCS)
 	$(CC) $(SERVER_SRCS) -o $(SERVER_NAME) $(SERVER_FLAGS)
 
 clean:
