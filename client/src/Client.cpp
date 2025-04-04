@@ -15,6 +15,15 @@ Client::Client()
     _id = -1;
 }
 
+Client::Client(const std::string &address, int port)
+{
+    _id = -1;
+    if (connectServer(address, port) == -1) {
+        std::cerr << "Failed to connect to server." << std::endl;
+        exit(84);
+    }
+}
+
 Client::~Client() {}
 
 int Client::connectServer(const std::string &address, int port)

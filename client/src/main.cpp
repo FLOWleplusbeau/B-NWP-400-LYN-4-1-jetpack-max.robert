@@ -56,13 +56,9 @@ int main(int ac, char **av)
         return 84;
     }
 
-    Client client;
-    std::string address = av[1];
     int port = std::stoi(av[2]);
-    if (client.connectServer(address, port) == -1) {
-        std::cerr << "Failed to connect to server." << std::endl;
-        return 84;
-    }
+    std::string address = av[1];
+    Client client(address, port);
     if (client.run() == -1)
         return 84;
     return 0;
