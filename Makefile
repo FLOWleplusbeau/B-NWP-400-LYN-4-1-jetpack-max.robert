@@ -20,7 +20,7 @@ SERVER_NAME 	=	jetpack_server
 
 SERVER_SRCS		=	server/src/main.cpp		\
 					server/src/Server.cpp	\
-					server/src/Client.cpp	\
+					server/src/ClientHandler.cpp	\
 					shared/src/Socket.cpp	\
 
 SERVER_FLAGS	=

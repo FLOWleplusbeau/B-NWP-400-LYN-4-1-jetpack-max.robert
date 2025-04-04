@@ -13,13 +13,13 @@
 
 class Server;
 
-class Client {
+class ClientHandler {
     public:
-        Client(int fd, int id);
-        ~Client();
-        int getClientId() const;
-        void setClientId(int id);
-        Socket &getClientSocket();
+        ClientHandler(int fd, int id);
+        ~ClientHandler();
+        int getId() const;
+        void setId(int id);
+        Socket &getSocket();
         void sendMessage(const std::string &message);
 
     private:
@@ -28,4 +28,4 @@ class Client {
         struct sockaddr_in _addr;
 };
 
-#endif //BS_CLIENT_HPP
+#endif //BS_ClientHandler_HPP

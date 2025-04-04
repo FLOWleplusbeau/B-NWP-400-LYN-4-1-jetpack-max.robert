@@ -14,17 +14,16 @@
     #include <netinet/in.h>
     #include <arpa/inet.h>
     #include "../../shared/include/Socket.hpp"
+    #include "ClientHandler.hpp"
 
     #define MAX_CLIENT 5
-
-class Client;
 
 class Server {
     public:
         Server(int port);
         ~Server();
-        void addClient(std::shared_ptr<Client> newClient);
-        std::shared_ptr<Client> getClient(int i);
+        void addClient(std::shared_ptr<ClientHandler> newClient);
+        std::shared_ptr<ClientHandler> getClient(int i);
         void serverLoop();
         int getServerSocket() const;
         int getClientLength() const;
@@ -34,7 +33,7 @@ class Server {
         int _index;
         struct pollfd _fds[MAX_CLIENT + 1];
         struct sockaddr_in _addr;
-        std::vector<std::shared_ptr<Client>> _clientsList;
+        std::vector<std::shared_ptr<ClientHandler>> _clientsList;
         int _nfds;
         void handleConnections();
         void handleNewConnection();

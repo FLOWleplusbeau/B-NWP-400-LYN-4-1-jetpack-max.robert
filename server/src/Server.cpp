@@ -5,7 +5,7 @@
 ** Server
 */
 
-#include "../include/Client.hpp"
+#include "../include/ClientHandler.hpp"
 #include "../include/Server.hpp"
 #include "../../shared/include/Socket.hpp"
 #include <chrono>
@@ -21,12 +21,12 @@ Server::Server(int port) {
     this->_index = 0;
 }
 
-std::shared_ptr<Client> Server::getClient(int i) {
+std::shared_ptr<ClientHandler> Server::getClient(int i) {
     return this->_clientsList[i];
 }
 
-void Server::addClient(std::shared_ptr<Client> newClient) {
-    this->_fds[this->_nfds].fd = newClient->getClientSocket().getSocketFd();
+void Server::addClient(std::shared_ptr<ClientHandler> newClient) {
+    this->_fds[this->_nfds].fd = newClient->getSocket().getSocketFd();
     this->_fds[this->_nfds].events = POLLIN;
     this->_nfds++;
     this->_clientsList.push_back(newClient);
@@ -41,7 +41,7 @@ int Server::getServerSocket() const {
 }
 
 void Server::broadcastMessage(const std::string &message) {
-    for (std::shared_ptr<Client> client : this->_clientsList) {
+    for (std::shared_ptr<ClientHandler> client : this->_clientsList) {
         client->sendMessage(message);
     }
 }
@@ -96,10 +96,10 @@ void Server::handleNewConnection() {
     }
 
     int clientId = this->_nfds;
-    std::shared_ptr<Client> client = std::make_shared<Client>(clientFd, clientId);
+    std::shared_ptr<ClientHandler> client = std::make_shared<ClientHandler>(clientFd, clientId);
 
     this->addClient(client);
-    std::string str = "ID " + std::to_string(client->getClientId()) + "\r\n";
+    std::string str = "ID " + std::to_string(client->getId()) + "\r\n";
 
     client->sendMessage(str);
 }
@@ -109,9 +109,9 @@ void Server::handleClientMessage(int i) {
     ssize_t bytes = recv(this->_fds[i].fd, buffer, sizeof(buffer), 0);
     if (bytes <= 2)
         return;
-    std::shared_ptr<Client> client = this->getClient(i - 1);
+    std::shared_ptr<ClientHandler> client = this->getClient(i - 1);
 
-    std::cout << "Client " << client->getClientId() << " sent: " << buffer << std::endl;
+    std::cout << "Client " << client->getId() << " sent: " << buffer << std::endl;
 }
 
 Server::~Server() {}
