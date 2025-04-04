@@ -10,6 +10,7 @@ CC	=	g++
 CLIENT_NAME		=	jetpack_client
 
 CLIENT_SRCS		=	client/src/main.cpp		\
+					client/src/Client.cpp	\
 					client/src/SFML.cpp		\
 					shared/src/Socket.cpp	\
 

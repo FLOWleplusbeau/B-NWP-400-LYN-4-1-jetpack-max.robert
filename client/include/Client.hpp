@@ -1,0 +1,29 @@
+/*
+** EPITECH PROJECT, 2025
+** B-NWP-400-LYN-4-1-jetpack-max.robert
+** File description:
+** Client
+*/
+
+#ifndef CLIENT_HPP_
+    #define CLIENT_HPP_
+
+#include "../../shared/include/Socket.hpp"
+#include "SFML.hpp"
+
+class Client {
+    public:
+        Client();
+        Client(const std::string &address, int port);
+        ~Client();
+        int run();
+        int runConnection();
+        int connectServer(const std::string &address, int port);
+    private:
+        Socket _socket;
+        SFML _app;
+        int _id;
+};
+
+
+#endif /* !CLIENT_HPP_ */

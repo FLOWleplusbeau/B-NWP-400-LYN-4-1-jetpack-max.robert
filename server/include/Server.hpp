@@ -29,7 +29,6 @@ class Server {
         int getServerSocket() const;
         int getClientLength() const;
         void broadcastMessage(const std::string &message);
-
     private:
         Socket _socket;
         int _index;

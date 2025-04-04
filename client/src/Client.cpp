@@ -1,0 +1,59 @@
+/*
+** EPITECH PROJECT, 2025
+** B-NWP-400-LYN-4-1-jetpack-max.robert
+** File description:
+** Client
+*/
+
+#include "../include/Client.hpp"
+#include <iostream>
+#include <thread>
+
+
+Client::Client()
+{
+    _id = -1;
+}
+
+Client::~Client() {}
+
+int Client::connectServer(const std::string &address, int port)
+{
+
+    try {
+        this->_socket.connectAddress(address, port);
+        std::string message = this->_socket.receive();
+        std::cout << "Message from server: " << message << std::endl;
+    } catch (const std::exception &e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return -1;
+    }
+    return 0;
+}
+
+int Client::run()
+{
+    std::thread connectionThread([this]() { this->runConnection(); });
+    connectionThread.detach();
+    this->_app.run();
+    return 0;
+}
+
+int Client::runConnection()
+{
+    while (1) {
+        std::string message = this->_socket.receive();
+        if (message.empty()) {
+            std::cerr << "Server closed the connection." << std::endl;
+            break;
+        }
+        if (message == "left\r\n")  {
+            this->_app.setCubePosition(100, 275);
+        }
+        if (message == "right\r\n") {
+            this->_app.setCubePosition(600, 275);
+        }
+        std::cout << "Message from server: " << message << "Size: " << message.length() << std::endl;
+    }
+    return 0;
+}
