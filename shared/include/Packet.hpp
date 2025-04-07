@@ -24,6 +24,7 @@ class Packet {
         std::string getStringData() const;
         const char *getData() const;
         size_t getSize() const;
+        void printBytes();
     private:
         std::vector<char> buffer;
         size_t offset = 0;

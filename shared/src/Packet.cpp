@@ -7,6 +7,8 @@
 
 #include "../include/Packet.hpp"
 #include <cstring>
+#include <iostream>
+#include <iomanip>
 
 Packet::Packet() {}
 Packet::Packet(const std::string &data): buffer(data.begin(), data.end()) {}
@@ -53,4 +55,12 @@ std::string Packet::readString() {
     std::string str(this->buffer.data() + offset, len);
     offset += len;
     return str;
+}
+
+void Packet::printBytes() {
+    std::cout << "Bytes: [ ";
+    for (char byte : this->buffer) {
+        std::cout << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(byte) << " ";
+    }
+    std::cout << std::dec << "] (Size: " << this->buffer.size() << ")" << std::endl;
 }

@@ -68,10 +68,7 @@ int Client::runConnection()
         if (direction == 2)  {
             this->_app.setCubePosition(600, 275);
         }
-        std::cout << "Direction: " << direction << std::endl;
-        std::cout << "Data: " << packet.getData() << " Size: " << size << std::endl;
-        std::cout << "Received message: " << message << std::endl;
-        std::cout << "Received direction: " << atoi(&message.c_str()[3]) << std::endl;
+        packet.printBytes();
     }
     return 0;
 }
