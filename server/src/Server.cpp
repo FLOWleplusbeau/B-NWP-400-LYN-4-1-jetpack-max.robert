@@ -8,6 +8,7 @@
 #include "../include/ClientHandler.hpp"
 #include "../include/Server.hpp"
 #include "../../shared/include/Socket.hpp"
+#include "../../shared/include/Packet.hpp"
 #include <chrono>
 #include <stdexcept>
 #include <iostream>
@@ -58,11 +59,17 @@ void Server::serverLoop() {
         if (elapsed.count() > 1) {
             start = now;
             if (left == 0) {
-                this->broadcastMessage("left\r\n");
+                Packet packet;
+                packet.writeInt(1);
+                this->broadcastMessage(packet.getData());
                 left = 1;
+                std::cout << "Sending packet left" << std::endl;
             } else {
-                this->broadcastMessage("right\r\n");
+                Packet packet;
+                packet.writeInt(2);
+                this->broadcastMessage(packet.getData());
                 left = 0;
+                std::cout << "Sending packet right" << std::endl;
             }
         }
     }

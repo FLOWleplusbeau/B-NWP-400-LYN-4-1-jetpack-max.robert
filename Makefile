@@ -13,6 +13,7 @@ CLIENT_SRCS		=	client/src/main.cpp		\
 					client/src/Client.cpp	\
 					client/src/SFML.cpp		\
 					shared/src/Socket.cpp	\
+					shared/src/Packet.cpp	\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
@@ -22,6 +23,7 @@ SERVER_SRCS		=	server/src/main.cpp		\
 					server/src/Server.cpp	\
 					server/src/ClientHandler.cpp	\
 					shared/src/Socket.cpp	\
+					shared/src/Packet.cpp	\
 
 SERVER_FLAGS	=
 

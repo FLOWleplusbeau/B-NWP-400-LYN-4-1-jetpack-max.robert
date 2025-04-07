@@ -6,6 +6,7 @@
 */
 
 #include "../include/Client.hpp"
+#include "../../shared/include/Packet.hpp"
 #include <iostream>
 #include <thread>
 
@@ -56,13 +57,15 @@ int Client::runConnection()
             std::cerr << "Server closed the connection." << std::endl;
             break;
         }
-        if (message == "left\r\n")  {
+        PacketReader packet(message.c_str());
+        int direction = packet.readInt();
+        if (direction == 1) { 
             this->_app.setCubePosition(100, 275);
         }
-        if (message == "right\r\n") {
+        if (direction == 2)  {
             this->_app.setCubePosition(600, 275);
         }
-        std::cout << "Message from server: " << message << "Size: " << message.length() << std::endl;
+        std::cout << "Direction: " << direction << std::endl;
     }
     return 0;
 }
