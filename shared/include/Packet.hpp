@@ -14,23 +14,18 @@
 class Packet {
     public:
         Packet();
+        Packet(const std::string &data);
+        Packet(const char *data, size_t size);
         ~Packet();
         Packet &writeInt(int value);
         Packet &writeString(const std::string &str);
+        int readInt();
+        std::string readString();
+        std::string getStringData() const;
         const char *getData() const;
         size_t getSize() const;
     private:
         std::vector<char> buffer;
-};
-
-class PacketReader {
-    public:
-        PacketReader(const char* d);
-        ~PacketReader();
-        int readInt();
-        std::string readString();
-    private:
-        const char *data;
         size_t offset = 0;
 };
 

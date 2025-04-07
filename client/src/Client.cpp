@@ -9,6 +9,7 @@
 #include "../../shared/include/Packet.hpp"
 #include <iostream>
 #include <thread>
+#include <string>
 
 
 Client::Client()
@@ -57,7 +58,9 @@ int Client::runConnection()
             std::cerr << "Server closed the connection." << std::endl;
             break;
         }
-        PacketReader packet(message.c_str());
+        const char *data = message.c_str();
+        size_t size = message.size();
+        Packet packet(data, size);
         int direction = packet.readInt();
         if (direction == 1) { 
             this->_app.setCubePosition(100, 275);
@@ -66,6 +69,9 @@ int Client::runConnection()
             this->_app.setCubePosition(600, 275);
         }
         std::cout << "Direction: " << direction << std::endl;
+        std::cout << "Data: " << packet.getData() << " Size: " << size << std::endl;
+        std::cout << "Received message: " << message << std::endl;
+        std::cout << "Received direction: " << atoi(&message.c_str()[3]) << std::endl;
     }
     return 0;
 }

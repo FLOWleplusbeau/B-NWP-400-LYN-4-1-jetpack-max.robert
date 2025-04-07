@@ -9,45 +9,48 @@
 #include <cstring>
 
 Packet::Packet() {}
+Packet::Packet(const std::string &data): buffer(data.begin(), data.end()) {}
+Packet::Packet(const char *data, size_t size): buffer(data, data + size) {}
+
 Packet::~Packet() {}
 
 Packet &Packet::writeInt(int value) {
     char data[sizeof(int)];
     std::memcpy(data, &value, sizeof(int));
-    buffer.insert(buffer.end(), data, data + sizeof(int));
+    this->buffer.insert(this->buffer.end(), data, data + sizeof(int));
     return *this;
 }
 
 Packet &Packet::writeString(const std::string   &str) {
     this->writeInt(str.size());
-    buffer.insert(buffer.end(), str.begin(), str.end());
+    this->buffer.insert(this->buffer.end(), str.begin(), str.end());
     return *this;
 }
 
+std::string Packet::getStringData() const {
+    return std::string(this->buffer.data(), this->buffer.size());
+}
+
 const char *Packet::getData() const {
-    return buffer.data();
+    return this->buffer.data();
 }
 
 size_t Packet::getSize() const {
-    return buffer.size();
+    return this->buffer.size();
 }
 
-
-PacketReader::PacketReader(const char* d) : data(d) {}
-PacketReader::~PacketReader() {}
-
-int PacketReader::readInt() {
+int Packet::readInt() {
     int value;
 
-    std::memcpy(&value, data + offset, sizeof(int));
-    offset += sizeof(int);
+    std::memcpy(&value, this->buffer.data() + offset, sizeof(int));
+    this->offset += sizeof(int);
     return value;
 }
 
-std::string PacketReader::readString() {
+std::string Packet::readString() {
     int len = this->readInt();
     
-    std::string str(data + offset, len);
+    std::string str(this->buffer.data() + offset, len);
     offset += len;
     return str;
 }

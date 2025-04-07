@@ -61,15 +61,17 @@ void Server::serverLoop() {
             if (left == 0) {
                 Packet packet;
                 packet.writeInt(1);
-                this->broadcastMessage(packet.getData());
+                this->broadcastMessage(packet.getStringData() + "\r\n");
                 left = 1;
-                std::cout << "Sending packet left" << std::endl;
+                std::cout << "Sending packet: " << packet.readInt() << std::endl;
+                std::cout << "Data: " << packet.getData() << std::endl;
             } else {
                 Packet packet;
                 packet.writeInt(2);
-                this->broadcastMessage(packet.getData());
+                this->broadcastMessage(packet.getStringData() + "\r\n");
                 left = 0;
-                std::cout << "Sending packet right" << std::endl;
+                std::cout << "Sending packet: " << packet.readInt() << std::endl;
+                std::cout << "Data: " << packet.getData() << std::endl;
             }
         }
     }
