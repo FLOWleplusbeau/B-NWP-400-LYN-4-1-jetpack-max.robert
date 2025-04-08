@@ -27,7 +27,8 @@ SERVER_SRCS		=	server/src/main.cpp		\
 
 SERVER_FLAGS	=
 
-TEST_SRCS		=
+TEST_SRCS		=	tests/test_packet.cpp	\
+					shared/src/Packet.cpp
 
 TEST_BIN		=	test_bin
 
@@ -43,17 +44,17 @@ server:	$(SERVER_SRCS)
 
 clean:
 	rm	-f	$(OBJ)
+	rm -f  $(TEST_BIN)
+	rm -f  $(TEST_BIN)*
 
 fclean:	clean
 	rm -f  $(CLIENT_NAME)
 	rm -f  $(SERVER_NAME)
-	rm -f  $(TEST_BIN)
-	rm -f  $(TEST_BIN)*
 
 tests_run:
 	$(CC) $(TEST_SRCS) $(SRCS) -o $(TEST_BIN) $(TEST_FLAGS)
 	./$(TEST_BIN) --verbose
 	gcovr --exclude-throw-branches --exclude-unreachable-branches \
-	-e ./ -b
+	-e ./ --txt-metric branch
 
 re:	fclean	all
