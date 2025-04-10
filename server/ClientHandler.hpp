@@ -9,7 +9,7 @@
     #define BS_CLIENT_HPP
 
     #include <netinet/in.h>
-    #include "../../shared/include/Socket.hpp"
+    #include "../common/Socket.hpp"
 
 class Server;
 

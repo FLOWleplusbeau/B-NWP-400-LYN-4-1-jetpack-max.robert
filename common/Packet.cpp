@@ -5,7 +5,7 @@
 ** Packet
 */
 
-#include "../include/Packet.hpp"
+#include "Packet.hpp"
 #include <cstring>
 #include <iostream>
 #include <iomanip>

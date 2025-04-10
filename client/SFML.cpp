@@ -5,7 +5,7 @@
 ** SFML.cpp
 */
 
-#include "../include/SFML.hpp"
+#include "SFML.hpp"
 
 SFML::SFML() : _cubeSpeed(5.0f) {
     // Create the main window

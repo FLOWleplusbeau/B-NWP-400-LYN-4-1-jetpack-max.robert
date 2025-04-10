@@ -5,10 +5,10 @@
 ** Server
 */
 
-#include "../include/ClientHandler.hpp"
-#include "../include/Server.hpp"
-#include "../../shared/include/Socket.hpp"
-#include "../../shared/include/Packet.hpp"
+#include "ClientHandler.hpp"
+#include "Server.hpp"
+#include "../common/Socket.hpp"
+#include "../common/Packet.hpp"
 #include <chrono>
 #include <iostream>
 

@@ -13,7 +13,7 @@
     #include <poll.h>
     #include <netinet/in.h>
     #include <arpa/inet.h>
-    #include "../../shared/include/Socket.hpp"
+    #include "../common/Socket.hpp"
     #include "ClientHandler.hpp"
 
     #define MAX_CLIENT 5

@@ -8,7 +8,7 @@
 #ifndef CLIENT_HPP_
     #define CLIENT_HPP_
 
-#include "../../shared/include/Socket.hpp"
+#include "../common/Socket.hpp"
 #include "SFML.hpp"
 
 class Client {

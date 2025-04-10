@@ -5,7 +5,7 @@
 ** ClientHandler
 */
 
-#include "../include/ClientHandler.hpp"
+#include "ClientHandler.hpp"
 
 ClientHandler::ClientHandler(int fd, int id): _socket(Socket(fd)), _id(id) {}
 ClientHandler::~ClientHandler() {}

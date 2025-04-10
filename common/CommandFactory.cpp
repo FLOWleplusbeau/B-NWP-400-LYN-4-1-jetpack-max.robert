@@ -5,7 +5,7 @@
 ** CommandFactory
 */
 
-#include "../include/CommandFactory.hpp"
+#include "CommandFactory.hpp"
 
 CommandFactoryRegistry &CommandFactoryRegistry::instance() {
     static CommandFactoryRegistry registry;

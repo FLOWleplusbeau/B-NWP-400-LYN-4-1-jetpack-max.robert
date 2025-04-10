@@ -8,8 +8,8 @@
 #ifndef MOVECOMMAND_HPP_
     #define MOVECOMMAND_HPP_
 
-#include "../../shared/include/ICommand.hpp"
-#include "../../shared/include/Packet.hpp"
+#include "../common/ICommand.hpp"
+#include "../common/Packet.hpp"
 
 class MoveCommand : public ICommand {
     public:

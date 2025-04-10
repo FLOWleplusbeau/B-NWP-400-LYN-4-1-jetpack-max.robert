@@ -5,13 +5,14 @@
 ** Client
 */
 
-#include "../include/Client.hpp"
-#include "../../shared/include/Packet.hpp"
+
 #include <iostream>
 #include <memory>
-#include "../../shared/include/CommandFactory.hpp"
 #include <thread>
 #include <string>
+#include "Client.hpp"
+#include "../common/Packet.hpp"
+#include "../common/CommandFactory.hpp"
 
 
 Client::Client()

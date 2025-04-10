@@ -5,9 +5,9 @@
 ** MoveCommand
 */
 
-#include "../include/MoveCommand.hpp"
-#include "../../client/include/SFML.hpp"
-#include "../../shared/include/CommandFactory.hpp"
+#include "MoveCommand.hpp"
+#include "SFML.hpp"
+#include "../common/CommandFactory.hpp"
 
 
 MoveCommand::MoveCommand(Packet &packet) {

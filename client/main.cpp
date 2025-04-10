@@ -6,7 +6,7 @@
 */
 
 #include <iostream>
-#include "../include/Client.hpp"
+#include "Client.hpp"
 
 
 int main(int ac, char **av)
