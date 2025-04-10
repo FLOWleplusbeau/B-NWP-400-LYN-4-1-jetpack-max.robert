@@ -10,7 +10,6 @@
 #include "../../shared/include/Socket.hpp"
 #include "../../shared/include/Packet.hpp"
 #include <chrono>
-#include <stdexcept>
 #include <iostream>
 
 Server::Server(int port) {
@@ -18,41 +17,46 @@ Server::Server(int port) {
     this->_socket.startListening(MAX_CLIENT);
     this->_fds[0].fd = this->_socket.getSocketFd();
     this->_fds[0].events = POLLIN;
-    this->_nbClients = 1;
+    this->_nbClients = 0;
     this->_index = 0;
+    for (auto &client : _clientsList) {
+        client = nullptr;
+    }
 }
 
-std::shared_ptr<ClientHandler> Server::getClient(int i) {
-    return this->_clientsList[i];
-}
+void Server::addClient(int clientFd) {
+    if (_nbClients >= MAX_CLIENT) {
+        std::cerr << "Error: Maximum number of clients reached." << std::endl;
+        return;
+    }
 
-void Server::addClient(std::shared_ptr<ClientHandler> newClient) {
-    this->_fds[this->_nbClients].fd = newClient->getSocket().getSocketFd();
-    this->_fds[this->_nbClients].events = POLLIN;
-    this->_nbClients++;
-    this->_clientsList.push_back(newClient);
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (!_clientsList[i]) {
+            _clientsList[i] = std::make_unique<ClientHandler>(clientFd, i);
+            _fds[_nbClients + 1].fd = clientFd;
+            _fds[_nbClients + 1].events = POLLIN;
+            _nbClients++;
+            std::cout << "Client added at index " << i << std::endl;
+            return;
+        }
+    }
 }
 
 void Server::removeClient(int index) {
-    if (index < 0 || index >= this->_nbClients - 1) {
+    if (index < 0 || index >= MAX_CLIENT || !_clientsList[index]) {
         std::cerr << "Error: Invalid client index " << index << std::endl;
         return;
     }
 
-    this->_clientsList[index]->disconnect();
-    this->_clientsList.erase(this->_clientsList.begin() + index);
+    _clientsList[index]->disconnect();
+    _clientsList[index].reset();
+    std::cout << "Client removed at index " << index << std::endl;
 
-    for (int i = index; i < this->_nbClients - 1; i++) {
-        this->_fds[i].fd = this->_fds[i + 1].fd;
-        this->_fds[i].events = this->_fds[i + 1].events;
+    for (int i = index + 1; i < _nbClients; ++i) {
+        _fds[i] = _fds[i + 1];
     }
-
-    this->_nbClients--;
-    this->_fds[this->_nbClients].fd = -1; // Mark the last slot as unused
-}
-
-int Server::getClientLength() const {
-    return this->_clientsList.size();
+    _fds[_nbClients].fd = -1;
+    _nbClients--;
 }
 
 int Server::getServerSocket() const {
@@ -60,13 +64,14 @@ int Server::getServerSocket() const {
 }
 
 void Server::broadcastMessage(const std::string &message) {
-    for (std::shared_ptr<ClientHandler> client : this->_clientsList) {
-        client->sendMessage(message);
+    for (const auto &client : _clientsList) {
+        if (client) {
+            client->sendMessage(message);
+        }
     }
 }
 
 void Server::serverLoop() {
-    int ret;
     int left = 0;
     auto start = std::chrono::high_resolution_clock::now();
 
@@ -76,19 +81,11 @@ void Server::serverLoop() {
         std::chrono::duration<double> elapsed = now - start;
         if (elapsed.count() > 1) {
             start = now;
-            if (left == 0) {
-                Packet packet;
-                packet.writeInt(1);
-                this->broadcastMessage(packet.getStringData());
-                left = 1;
-                packet.printBytes();
-            } else {
-                Packet packet;
-                packet.writeInt(2);
-                this->broadcastMessage(packet.getStringData());
-                left = 0;
-                packet.printBytes();
-            }
+            Packet packet;
+            packet.writeInt(left == 0 ? 1 : 2);
+            this->broadcastMessage(packet.getStringData());
+            left = 1 - left;
+            packet.printBytes();
         }
     }
 }
@@ -100,15 +97,14 @@ void Server::handleConnections() {
         perror("poll");
         return;
     }
-    for (int i = 0; i < this->_nbClients; i++) {
+    for (int i = 0; i <= _nbClients; ++i) {
         if (this->_fds[i].revents & POLLIN) {
             if (this->_fds[i].fd == this->_socket.getSocketFd()) {
                 handleNewConnection();
             } else {
-                handleClientMessage(i);
+                handleClientMessage(i - 1);
             }
         }
-        this->_index = i;
     }
 }
 
@@ -117,24 +113,25 @@ void Server::handleNewConnection() {
     int clientFd = accept(this->getServerSocket(), reinterpret_cast<struct sockaddr *>(&this->_addr), &lenAddr);
 
     if (clientFd < 0) {
-        throw std::runtime_error("Failed to accept client connection");
+        perror("accept");
+        return;
     }
-    int clientId = this->_nbClients;;
 
-    std::shared_ptr<ClientHandler> client = std::make_shared<ClientHandler>(clientFd, clientId);
-    this->addClient(client);
-    std::string str = "ID " + std::to_string(client->getId()) + "\r\n";
-
-    client->sendMessage(str);
+    addClient(clientFd);
 }
 
 void Server::handleClientMessage(int i) {
+    if (i < 0 || i >= MAX_CLIENT || !_clientsList[i]) {
+        return;
+    }
+
     char buffer[1024] = {0};
-    ssize_t bytes = recv(this->_fds[i].fd, buffer, sizeof(buffer), 0);
+    ssize_t bytes = recv(this->_fds[i + 1].fd, buffer, sizeof(buffer), 0);
     if (bytes <= 0) {
-        std::cout << "Removing client " << i << std::endl;
-        removeClient(i - 1);
-        std::cout << "Client " << i << " disconnected" << std::endl;
+        std::cout << "Client " << i << " disconnected." << std::endl;
+        removeClient(i);
+    } else {
+        std::cout << "Message from client " << i << ": " << buffer << std::endl;
     }
 }
 
