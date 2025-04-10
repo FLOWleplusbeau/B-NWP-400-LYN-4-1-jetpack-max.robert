@@ -21,7 +21,7 @@ class ClientHandler {
         void setId(int id);
         Socket &getSocket();
         void sendMessage(const std::string &message);
-
+        void disconnect();
     private:
         int _id;
         Socket _socket;

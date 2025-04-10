@@ -23,6 +23,7 @@ class Server {
         Server(int port);
         ~Server();
         void addClient(std::shared_ptr<ClientHandler> newClient);
+        void removeClient(int index);
         std::shared_ptr<ClientHandler> getClient(int i);
         void serverLoop();
         int getServerSocket() const;
@@ -34,7 +35,7 @@ class Server {
         struct pollfd _fds[MAX_CLIENT + 1];
         struct sockaddr_in _addr;
         std::vector<std::shared_ptr<ClientHandler>> _clientsList;
-        int _nfds;
+        int _nbClients;
         void handleConnections();
         void handleNewConnection();
         void handleClientMessage(int i);

@@ -19,6 +19,7 @@ class Client {
         int run();
         int runConnection();
         int connectServer(const std::string &address, int port);
+        void disconnect();
     private:
         Socket _socket;
         SFML _app;

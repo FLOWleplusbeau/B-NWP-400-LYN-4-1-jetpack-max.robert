@@ -18,7 +18,7 @@ Server::Server(int port) {
     this->_socket.startListening(MAX_CLIENT);
     this->_fds[0].fd = this->_socket.getSocketFd();
     this->_fds[0].events = POLLIN;
-    this->_nfds = 1;
+    this->_nbClients = 1;
     this->_index = 0;
 }
 
@@ -27,10 +27,28 @@ std::shared_ptr<ClientHandler> Server::getClient(int i) {
 }
 
 void Server::addClient(std::shared_ptr<ClientHandler> newClient) {
-    this->_fds[this->_nfds].fd = newClient->getSocket().getSocketFd();
-    this->_fds[this->_nfds].events = POLLIN;
-    this->_nfds++;
+    this->_fds[this->_nbClients].fd = newClient->getSocket().getSocketFd();
+    this->_fds[this->_nbClients].events = POLLIN;
+    this->_nbClients++;
     this->_clientsList.push_back(newClient);
+}
+
+void Server::removeClient(int index) {
+    if (index < 0 || index >= this->_nbClients - 1) {
+        std::cerr << "Error: Invalid client index " << index << std::endl;
+        return;
+    }
+
+    this->_clientsList[index]->disconnect();
+    this->_clientsList.erase(this->_clientsList.begin() + index);
+
+    for (int i = index; i < this->_nbClients - 1; i++) {
+        this->_fds[i].fd = this->_fds[i + 1].fd;
+        this->_fds[i].events = this->_fds[i + 1].events;
+    }
+
+    this->_nbClients--;
+    this->_fds[this->_nbClients].fd = -1; // Mark the last slot as unused
 }
 
 int Server::getClientLength() const {
@@ -82,7 +100,7 @@ void Server::handleConnections() {
         perror("poll");
         return;
     }
-    for (int i = 0; i < this->_nfds; i++) {
+    for (int i = 0; i < this->_nbClients; i++) {
         if (this->_fds[i].revents & POLLIN) {
             if (this->_fds[i].fd == this->_socket.getSocketFd()) {
                 handleNewConnection();
@@ -101,10 +119,9 @@ void Server::handleNewConnection() {
     if (clientFd < 0) {
         throw std::runtime_error("Failed to accept client connection");
     }
+    int clientId = this->_nbClients;;
 
-    int clientId = this->_nfds;
     std::shared_ptr<ClientHandler> client = std::make_shared<ClientHandler>(clientFd, clientId);
-
     this->addClient(client);
     std::string str = "ID " + std::to_string(client->getId()) + "\r\n";
 
@@ -114,11 +131,11 @@ void Server::handleNewConnection() {
 void Server::handleClientMessage(int i) {
     char buffer[1024] = {0};
     ssize_t bytes = recv(this->_fds[i].fd, buffer, sizeof(buffer), 0);
-    if (bytes <= 2)
-        return;
-    std::shared_ptr<ClientHandler> client = this->getClient(i - 1);
-
-    std::cout << "Client " << client->getId() << " sent: " << buffer << std::endl;
+    if (bytes <= 0) {
+        std::cout << "Removing client " << i << std::endl;
+        removeClient(i - 1);
+        std::cout << "Client " << i << " disconnected" << std::endl;
+    }
 }
 
 Server::~Server() {}

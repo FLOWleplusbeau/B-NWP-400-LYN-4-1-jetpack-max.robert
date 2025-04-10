@@ -42,6 +42,11 @@ int Client::connectServer(const std::string &address, int port)
     return 0;
 }
 
+void Client::disconnect()
+{
+    this->_socket.closeSocket();
+}
+
 int Client::run()
 {
     std::thread connectionThread([this]() { this->runConnection(); });

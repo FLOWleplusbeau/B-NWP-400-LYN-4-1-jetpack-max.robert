@@ -8,7 +8,6 @@
 #include "../include/ClientHandler.hpp"
 
 ClientHandler::ClientHandler(int fd, int id): _socket(Socket(fd)), _id(id) {}
-
 ClientHandler::~ClientHandler() {}
 
 int ClientHandler::getId() const {
@@ -25,4 +24,8 @@ Socket &ClientHandler::getSocket() {
 
 void ClientHandler::sendMessage(const std::string &message) {
     this->_socket.sendMessage(message);
+}
+
+void ClientHandler::disconnect() {
+    this->_socket.closeSocket();
 }
