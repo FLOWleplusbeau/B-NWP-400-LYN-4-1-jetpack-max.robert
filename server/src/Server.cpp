@@ -80,7 +80,7 @@ void Server::serverLoop() {
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 1) {
+        if (elapsed.count() > 0.2) {
             start = now;
             Packet packet;
             packet.writeInt(static_cast<int>(PacketType::PlayerMove));

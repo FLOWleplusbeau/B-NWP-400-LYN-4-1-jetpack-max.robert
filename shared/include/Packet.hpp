@@ -12,7 +12,7 @@
 #include <vector>
 
 enum class PacketType {
-    PlayerMove = 1,
+    PlayerMove = 2,
 };
 
 class Packet {

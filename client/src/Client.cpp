@@ -75,6 +75,7 @@ int Client::runConnection()
             std::cerr << "Unknown command type." << std::endl;
         }
         packet.printBytes();
+        this->_socket.sendMessage("reiceived");
     }
     return 0;
 }

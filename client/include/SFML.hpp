@@ -17,7 +17,8 @@ class SFML {
 
         void run();
         void setCubePosition(float x, float y);
-
+        int getCubeX() const;
+        int getCubeY() const;
     private:
         sf::RenderWindow _window;
         sf::RectangleShape _cube;
