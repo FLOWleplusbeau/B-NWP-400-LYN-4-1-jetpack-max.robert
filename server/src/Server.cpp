@@ -24,10 +24,10 @@ Server::Server(int port) {
     }
 }
 
-void Server::addClient(int clientFd) {
+int Server::addClient(int clientFd) {
     if (_nbClients >= MAX_CLIENT) {
         std::cerr << "Error: Maximum number of clients reached." << std::endl;
-        return;
+        return 0;
     }
 
     for (int i = 0; i < MAX_CLIENT; ++i) {
@@ -37,9 +37,10 @@ void Server::addClient(int clientFd) {
             _fds[_nbClients + 1].events = POLLIN;
             _nbClients++;
             std::cout << "Client added at index " << i << std::endl;
-            return;
+            return i;
         }
     }
+    return 0;
 }
 
 void Server::removeClient(int index) {
@@ -97,7 +98,7 @@ void Server::handleConnections() {
         perror("poll");
         return;
     }
-    for (int i = 0; i <= _nbClients; ++i) {
+    for (int i = 0; i <= MAX_CLIENT; ++i) {
         if (this->_fds[i].revents & POLLIN) {
             if (this->_fds[i].fd == this->_socket.getSocketFd()) {
                 handleNewConnection();
@@ -117,7 +118,12 @@ void Server::handleNewConnection() {
         return;
     }
 
-    addClient(clientFd);
+    int client_index = addClient(clientFd);
+    if (client_index < 0) {
+        close(clientFd);
+        return;
+    }
+    _clientsList[client_index]->sendMessage("Welcome to the server!");
 }
 
 void Server::handleClientMessage(int i) {
@@ -127,6 +133,7 @@ void Server::handleClientMessage(int i) {
 
     char buffer[1024] = {0};
     ssize_t bytes = recv(this->_fds[i + 1].fd, buffer, sizeof(buffer), 0);
+
     if (bytes <= 0) {
         std::cout << "Client " << i << " disconnected." << std::endl;
         removeClient(i);

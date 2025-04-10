@@ -22,7 +22,7 @@ class Server {
     public:
         Server(int port);
         ~Server();
-        void addClient(int clientFd);
+        int addClient(int clientFd);
         void removeClient(int index);
         void serverLoop();
         int getServerSocket() const;
