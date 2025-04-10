@@ -11,6 +11,10 @@
 #include <string>
 #include <vector>
 
+enum class PacketType {
+    PlayerMove = 1,
+};
+
 class Packet {
     public:
         Packet();

@@ -12,8 +12,10 @@ CLIENT_NAME		=	jetpack_client
 CLIENT_SRCS		=	client/src/main.cpp		\
 					client/src/Client.cpp	\
 					client/src/SFML.cpp		\
+					client/src/MoveCommand.cpp		\
 					shared/src/Socket.cpp	\
 					shared/src/Packet.cpp	\
+					shared/src/CommandFactory.cpp	\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
@@ -24,6 +26,7 @@ SERVER_SRCS		=	server/src/main.cpp		\
 					server/src/ClientHandler.cpp	\
 					shared/src/Socket.cpp	\
 					shared/src/Packet.cpp	\
+					shared/src/CommandFactory.cpp	\
 
 SERVER_FLAGS	=
 

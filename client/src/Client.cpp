@@ -8,6 +8,8 @@
 #include "../include/Client.hpp"
 #include "../../shared/include/Packet.hpp"
 #include <iostream>
+#include <memory>
+#include "../../shared/include/CommandFactory.hpp"
 #include <thread>
 #include <string>
 
@@ -66,12 +68,11 @@ int Client::runConnection()
         const char *data = message.c_str();
         size_t size = message.size();
         Packet packet(data, size);
-        int direction = packet.readInt();
-        if (direction == 1) { 
-            this->_app.setCubePosition(100, 275);
-        }
-        if (direction == 2)  {
-            this->_app.setCubePosition(600, 275);
+        std::unique_ptr<ICommand> command = CommandFactoryRegistry::instance().createCommand(packet);
+        if (command) {
+            command->applyClient(this->_app);
+        } else {
+            std::cerr << "Unknown command type." << std::endl;
         }
         packet.printBytes();
     }
