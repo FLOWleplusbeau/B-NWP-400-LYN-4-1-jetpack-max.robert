@@ -7,7 +7,7 @@
 
 #include <criterion/criterion.h>
 #include <string>
-#include "../shared/include/Packet.hpp"
+#include "../common/Packet.hpp"
 
 
 Test(Packet, packet_write_read_number_42)
