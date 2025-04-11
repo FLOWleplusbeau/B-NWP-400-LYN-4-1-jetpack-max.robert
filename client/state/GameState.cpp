@@ -6,6 +6,8 @@
 */
 
 #include "GameState.hpp"
+#include "PlayerState.hpp"
+#include <unordered_map>
 
 GameState::GameState() {}
 GameState::~GameState() {}
@@ -31,4 +33,16 @@ std::shared_ptr<PlayerState> GameState::getPlayer(int id) {
         return it->second;
     }
     return nullptr;
+}
+
+std::unordered_map<int, std::shared_ptr<PlayerState>> &GameState::getPlayerList() {
+    return _playerList;
+}
+
+void GameState::setCurrentPlayer(int id) {
+    _current_player_id = id;
+}
+
+int GameState::getCurrentPlayerId() const {
+    return _current_player_id;
 }

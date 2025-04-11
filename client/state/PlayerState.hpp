@@ -18,6 +18,8 @@ class PlayerState {
         void setPosition(int x, int y);
         int getPositionX() const;
         int getPositionY() const;
+        int getWidth() const;
+        int getHeight() const;
         int getSpeed() const;
         void move(int dx, int dy);
     private:

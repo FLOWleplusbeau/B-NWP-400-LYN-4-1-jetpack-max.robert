@@ -9,7 +9,10 @@
 #define BS_SFML_HPP
 
 #include "state/GameState.hpp"
+#include "state/PlayerState.hpp"
 #include <SFML/Graphics.hpp>
+#include <memory>
+#include <unordered_map>
 
 class SFML {
     public:
@@ -18,13 +21,14 @@ class SFML {
 
         void run(GameState &state);
     private:
-        sf::RenderWindow _window;
-        sf::RectangleShape _cube;
-        float _cubeSpeed;
-
         void processEvents(GameState &state);
         void update(GameState &state);
         void render();
+        void createCube(std::shared_ptr<PlayerState> player);
+        void drawCube(std::shared_ptr<PlayerState> player);
+
+        sf::RenderWindow _window;
+        std::unordered_map<int, sf::RectangleShape> _cubes;
 };
 
 #endif //BS_SFML_HPP

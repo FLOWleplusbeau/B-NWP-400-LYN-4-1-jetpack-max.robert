@@ -20,9 +20,13 @@ class GameState {
         int addPlayer(int id);
         void removePlayer(int id);
         std::shared_ptr<PlayerState> getPlayer(int id);
+        std::unordered_map<int, std::shared_ptr<PlayerState>> &getPlayerList();
+        int getCurrentPlayerId() const;
+        void setCurrentPlayer(int id);
     private:
         void handleEvents();
         std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
+        int _current_player_id;
 };
 
 #endif /* !GAME_HPP_ */

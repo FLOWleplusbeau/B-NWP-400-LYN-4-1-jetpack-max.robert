@@ -14,6 +14,7 @@ CLIENT_SRCS		=	client/main.cpp						\
 					client/SFML.cpp						\
 					client/state/GameState.cpp			\
 					client/state/PlayerState.cpp		\
+					client/command/SetIdCommand.cpp		\
 					client/command/MoveCommand.cpp		\
 					common/Socket.cpp					\
 					common/Packet.cpp					\

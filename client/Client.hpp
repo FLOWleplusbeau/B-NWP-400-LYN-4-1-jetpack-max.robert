@@ -25,9 +25,8 @@ class Client {
     private:
         Socket _socket;
         SFML _app;
-        CommandFactory<ClientCommand> _commandFactory;
         GameState _gameState;
-        int _id;
+        CommandFactory<ClientCommand> _commandFactory;
 };
 
 

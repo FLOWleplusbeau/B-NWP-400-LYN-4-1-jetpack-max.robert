@@ -14,7 +14,7 @@ MoveCommand::MoveCommand(Packet &packet) {
 }
 
 void MoveCommand::apply(GameState &g) {
-    std::shared_ptr<PlayerState> player = g.getPlayer(0);
+    std::shared_ptr<PlayerState> player = g.getPlayer(g.getCurrentPlayerId());
     if (player) {
         player->setPosition(this->_x, this->_y);
     }

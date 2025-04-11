@@ -35,6 +35,14 @@ int PlayerState::getSpeed() const {
     return _speed;
 }
 
+int PlayerState::getWidth() const {
+    return _width;
+}
+
+int PlayerState::getHeight() const {
+    return _height;
+}
+
 void PlayerState::move(int dx, int dy) {
     _x += dx;
     _y += dy;

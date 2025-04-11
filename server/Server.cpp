@@ -80,7 +80,7 @@ void Server::serverLoop() {
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 0.2) {
+        if (elapsed.count() > 5.0) {
             start = now;
             Packet packet;
             packet.writeInt(static_cast<int>(PacketType::MOVE));
@@ -125,7 +125,11 @@ void Server::handleNewConnection() {
         close(clientFd);
         return;
     }
-    // _clientsList[client_index]->sendMessage("Welcome to the server!");
+    Packet connectPacket;
+    connectPacket.writeInt(static_cast<int>(PacketType::SET_ID));
+    connectPacket.writeInt(client_index);
+    std::cout << "Client connected with index " << client_index << std::endl;
+    _clientsList[client_index]->sendMessage(connectPacket.getStringData());
 }
 
 void Server::handleClientMessage(int i) {
