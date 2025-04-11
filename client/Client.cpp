@@ -15,6 +15,7 @@
 #include "command/ClientCommand.hpp"
 #include "command/MoveCommand.hpp"
 #include "command/SetIdCommand.hpp"
+#include "command/ConnectPlayerCommand.hpp"
 
 
 Client::Client(const std::string &address, int port)
@@ -23,6 +24,8 @@ Client::Client(const std::string &address, int port)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<MoveCommand>(p); });
     _commandFactory.registerCommand(PacketType::SET_ID,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<SetIdCommand>(p); });
+    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ConnectPlayerCommand>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);

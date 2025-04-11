@@ -82,7 +82,7 @@ int Socket::getSocketFd() const {
 
 std::string Socket::receive(size_t bufferSize) {
     std::vector<char> buffer(bufferSize);
-    ssize_t bytesRead = recv(this->_fd , buffer.data(), bufferSize, 0);
+    ssize_t bytesRead = read(this->_fd , buffer.data(), bufferSize);
     if (bytesRead < 0) {
         throw std::runtime_error("Read error");
     }
@@ -90,7 +90,7 @@ std::string Socket::receive(size_t bufferSize) {
 }
 
 void Socket::sendMessage(const std::string &message) {
-    ssize_t bytesSent = send(this->_fd , message.c_str(), message.size(), 0);
+    ssize_t bytesSent = write(this->_fd , message.c_str(), message.size());
     if (bytesSent < 0) {
         throw std::runtime_error("Send error");
     }

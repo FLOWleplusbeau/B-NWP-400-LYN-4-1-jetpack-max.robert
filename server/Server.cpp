@@ -128,8 +128,12 @@ void Server::handleNewConnection() {
     Packet connectPacket;
     connectPacket.writeInt(static_cast<int>(PacketType::SET_ID));
     connectPacket.writeInt(client_index);
-    std::cout << "Client connected with index " << client_index << std::endl;
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
+
+    Packet packet;
+    packet.writeInt(static_cast<int>(PacketType::CONNECT_PLAYER));
+    packet.writeInt(client_index);
+    this->broadcastMessage(packet.getStringData());
 }
 
 void Server::handleClientMessage(int i) {
