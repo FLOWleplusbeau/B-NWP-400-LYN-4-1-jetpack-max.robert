@@ -10,6 +10,7 @@
 
 #include "../common/Socket.hpp"
 #include "SFML.hpp"
+#include "command/CommandFactory.hpp"
 
 class Client {
     public:
@@ -23,6 +24,7 @@ class Client {
     private:
         Socket _socket;
         SFML _app;
+        CommandFactory _commandFactory;
         int _id;
 };
 

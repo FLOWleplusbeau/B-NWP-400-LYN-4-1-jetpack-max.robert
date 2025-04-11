@@ -12,7 +12,7 @@
 #include <string>
 #include "Client.hpp"
 #include "../common/Packet.hpp"
-#include "../common/CommandFactory.hpp"
+#include "command/CommandFactory.hpp"
 
 
 Client::Client()
@@ -69,7 +69,7 @@ int Client::runConnection()
         const char *data = message.c_str();
         size_t size = message.size();
         Packet packet(data, size);
-        std::unique_ptr<ICommand> command = CommandFactoryRegistry::instance().createCommand(packet);
+        std::unique_ptr<ICommand> command = _commandFactory.createCommand(packet);
         if (command) {
             command->applyClient(this->_app);
         } else {

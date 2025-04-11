@@ -83,7 +83,7 @@ void Server::serverLoop() {
         if (elapsed.count() > 0.2) {
             start = now;
             Packet packet;
-            packet.writeInt(static_cast<int>(PacketType::PlayerMove));
+            packet.writeInt(static_cast<int>(PacketType::MOVE));
             packet.writeInt(left ? 500 : 100);
             packet.writeInt(300);
             this->broadcastMessage(packet.getStringData());

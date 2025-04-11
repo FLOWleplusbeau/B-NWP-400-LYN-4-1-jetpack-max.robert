@@ -8,15 +8,12 @@
 #ifndef ICOMMAND_HPP_
     #define ICOMMAND_HPP_
 
-class SFML;
-class Server;
+#include "../SFML.hpp"
 
 class ICommand {
     public:
         virtual ~ICommand() = default;
         virtual void applyClient(SFML &a) = 0;
-        virtual void applyServer(Server &s) = 0;
 };
-
 
 #endif /* !ICOMMAND_HPP_ */

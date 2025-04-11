@@ -9,28 +9,27 @@ CC	=	g++
 
 CLIENT_NAME		=	jetpack_client
 
-CLIENT_SRCS		=	client/main.cpp		\
-					client/Client.cpp	\
-					client/SFML.cpp		\
-					client/MoveCommand.cpp		\
-					common/Socket.cpp	\
-					common/Packet.cpp	\
-					common/CommandFactory.cpp	\
+CLIENT_SRCS		=	client/main.cpp						\
+					client/Client.cpp					\
+					client/SFML.cpp						\
+					client/command/MoveCommand.cpp		\
+					client/command/CommandFactory.cpp	\
+					common/Socket.cpp					\
+					common/Packet.cpp					\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
 SERVER_NAME 	=	jetpack_server
 
-SERVER_SRCS		=	server/main.cpp		\
-					server/Server.cpp	\
+SERVER_SRCS		=	server/main.cpp				\
+					server/Server.cpp			\
 					server/ClientHandler.cpp	\
-					common/Socket.cpp	\
-					common/Packet.cpp	\
-					common/CommandFactory.cpp	\
+					common/Socket.cpp			\
+					common/Packet.cpp			\
 
 SERVER_FLAGS	=
 
-TEST_SRCS		=	tests/test_packet.cpp	\
+TEST_SRCS		=	tests/test_packet.cpp		\
 					common/Packet.cpp
 
 TEST_BIN		=	test_bin

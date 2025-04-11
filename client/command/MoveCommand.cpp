@@ -6,8 +6,7 @@
 */
 
 #include "MoveCommand.hpp"
-#include "SFML.hpp"
-#include "../common/CommandFactory.hpp"
+#include "../SFML.hpp"
 
 
 MoveCommand::MoveCommand(Packet &packet) {
@@ -18,10 +17,3 @@ MoveCommand::MoveCommand(Packet &packet) {
 void MoveCommand::applyClient(SFML &a) {
     a.setCubePosition(_x, _y);
 }
-
-void MoveCommand::applyServer(Server &s)
-{
-    return;
-}
-
-REGISTER_COMMAND(PacketType::PlayerMove, MoveCommand)
