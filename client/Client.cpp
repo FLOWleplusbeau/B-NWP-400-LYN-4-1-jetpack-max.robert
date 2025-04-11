@@ -12,17 +12,15 @@
 #include <string>
 #include "Client.hpp"
 #include "../common/Packet.hpp"
-#include "command/CommandFactory.hpp"
+#include "command/ICommand.hpp"
+#include "command/MoveCommand.hpp"
 
-
-Client::Client()
-{
-    _id = -1;
-}
 
 Client::Client(const std::string &address, int port)
 {
     _id = -1;
+    _commandFactory.registerCommand(PacketType::MOVE,
+        [](Packet &p) -> std::unique_ptr<ICommand> { return std::make_unique<MoveCommand>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);

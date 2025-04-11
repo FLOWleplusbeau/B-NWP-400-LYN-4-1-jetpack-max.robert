@@ -13,7 +13,6 @@ CLIENT_SRCS		=	client/main.cpp						\
 					client/Client.cpp					\
 					client/SFML.cpp						\
 					client/command/MoveCommand.cpp		\
-					client/command/CommandFactory.cpp	\
 					common/Socket.cpp					\
 					common/Packet.cpp					\
 

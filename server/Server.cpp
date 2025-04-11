@@ -125,7 +125,7 @@ void Server::handleNewConnection() {
         close(clientFd);
         return;
     }
-    _clientsList[client_index]->sendMessage("Welcome to the server!");
+    // _clientsList[client_index]->sendMessage("Welcome to the server!");
 }
 
 void Server::handleClientMessage(int i) {

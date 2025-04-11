@@ -10,11 +10,11 @@
 
 #include "../common/Socket.hpp"
 #include "SFML.hpp"
-#include "command/CommandFactory.hpp"
+#include "../common/CommandFactory.hpp"
+#include "command/ICommand.hpp"
 
 class Client {
     public:
-        Client();
         Client(const std::string &address, int port);
         ~Client();
         int run();
@@ -24,7 +24,7 @@ class Client {
     private:
         Socket _socket;
         SFML _app;
-        CommandFactory _commandFactory;
+        CommandFactory<ICommand> _commandFactory;
         int _id;
 };
 
