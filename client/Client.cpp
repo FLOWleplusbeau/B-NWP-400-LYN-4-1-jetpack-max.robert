@@ -12,7 +12,7 @@
 #include <string>
 #include "Client.hpp"
 #include "../common/Packet.hpp"
-#include "command/ICommand.hpp"
+#include "command/ClientCommand.hpp"
 #include "command/MoveCommand.hpp"
 
 
@@ -20,11 +20,12 @@ Client::Client(const std::string &address, int port)
 {
     _id = -1;
     _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ICommand> { return std::make_unique<MoveCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<MoveCommand>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
     }
+    _gameState.addPlayer(0);
 }
 
 Client::~Client() {}
@@ -52,7 +53,7 @@ int Client::run()
 {
     std::thread connectionThread([this]() { this->runConnection(); });
     connectionThread.detach();
-    this->_app.run();
+    this->_app.run(this->_gameState);
     return 0;
 }
 
@@ -67,14 +68,13 @@ int Client::runConnection()
         const char *data = message.c_str();
         size_t size = message.size();
         Packet packet(data, size);
-        std::unique_ptr<ICommand> command = _commandFactory.createCommand(packet);
+        std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
         if (command) {
-            command->applyClient(this->_app);
+            command->apply(this->_gameState);
         } else {
             std::cerr << "Unknown command type." << std::endl;
         }
         packet.printBytes();
-        this->_socket.sendMessage("reiceived");
     }
     return 0;
 }

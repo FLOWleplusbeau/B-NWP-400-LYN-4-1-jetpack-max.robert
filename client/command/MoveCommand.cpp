@@ -6,7 +6,6 @@
 */
 
 #include "MoveCommand.hpp"
-#include "../SFML.hpp"
 
 
 MoveCommand::MoveCommand(Packet &packet) {
@@ -14,6 +13,9 @@ MoveCommand::MoveCommand(Packet &packet) {
     this->_y = packet.readInt();
 }
 
-void MoveCommand::applyClient(SFML &a) {
-    a.setCubePosition(_x, _y);
+void MoveCommand::apply(GameState &g) {
+    std::shared_ptr<PlayerState> player = g.getPlayer(0);
+    if (player) {
+        player->setPosition(this->_x, this->_y);
+    }
 }

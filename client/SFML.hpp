@@ -8,6 +8,7 @@
 #ifndef BS_SFML_HPP
 #define BS_SFML_HPP
 
+#include "state/GameState.hpp"
 #include <SFML/Graphics.hpp>
 
 class SFML {
@@ -15,17 +16,14 @@ class SFML {
         SFML();
         ~SFML();
 
-        void run();
-        void setCubePosition(float x, float y);
-        int getCubeX() const;
-        int getCubeY() const;
+        void run(GameState &state);
     private:
         sf::RenderWindow _window;
         sf::RectangleShape _cube;
         float _cubeSpeed;
 
-        void processEvents();
-        void update();
+        void processEvents(GameState &state);
+        void update(GameState &state);
         void render();
 };
 

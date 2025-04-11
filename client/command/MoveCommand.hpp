@@ -8,14 +8,14 @@
 #ifndef MOVECOMMAND_HPP_
     #define MOVECOMMAND_HPP_
 
-#include "ICommand.hpp"
+#include "ClientCommand.hpp"
 #include "../../common/Packet.hpp"
 
-class MoveCommand : public ICommand {
+class MoveCommand : public ClientCommand {
     public:
         MoveCommand(Packet &packet);
     
-        void applyClient(SFML &ca) override;
+        void apply(GameState &g) override;
     private:
         int _x;
         int _y;

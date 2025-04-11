@@ -9,9 +9,10 @@
     #define CLIENT_HPP_
 
 #include "../common/Socket.hpp"
+#include "state/GameState.hpp"
 #include "SFML.hpp"
 #include "../common/CommandFactory.hpp"
-#include "command/ICommand.hpp"
+#include "command/ClientCommand.hpp"
 
 class Client {
     public:
@@ -24,7 +25,8 @@ class Client {
     private:
         Socket _socket;
         SFML _app;
-        CommandFactory<ICommand> _commandFactory;
+        CommandFactory<ClientCommand> _commandFactory;
+        GameState _gameState;
         int _id;
 };
 
