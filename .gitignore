@@ -1,6 +1,10 @@
 jetpack_client
 jetpack_server
-
+*.pdf
+.DS_Store
 test.cpp
 a.out
+.vscode
+.idea
 test_bin*
+basic.map
