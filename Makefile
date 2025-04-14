@@ -17,12 +17,12 @@ CLIENT_SRCS		=	client/main.cpp						\
 					common/command/CommandConnectPlayer.cpp \
 					common/command/CommandMove.cpp		\
 					common/command/CommandSetId.cpp		\
-					client/command/SetIdCommand.cpp		\
-					client/command/ConnectPlayerCommand.cpp		\
-					client/command/MoveCommand.cpp		\
+					client/command/ConnectPlayer.cpp	\
+					client/command/Move.cpp				\
+					client/command/SetId.cpp			\
 					common/Socket.cpp					\
 					common/Packet.cpp					\
-					common/PacketArena.cpp					\
+					common/PacketArena.cpp				\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 

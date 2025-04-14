@@ -5,7 +5,7 @@
 ** MoveCommand
 */
 
-#include "MoveCommand.hpp"
+#include "Move.hpp"
 
 
 void ClientCommandMove::apply(GameState &g) {

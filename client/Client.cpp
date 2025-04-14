@@ -14,9 +14,9 @@
 #include "../common/Packet.hpp"
 #include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
-#include "command/MoveCommand.hpp"
-#include "command/SetIdCommand.hpp"
-#include "command/ConnectPlayerCommand.hpp"
+#include "command/Move.hpp"
+#include "command/SetId.hpp"
+#include "command/ConnectPlayer.hpp"
 
 
 Client::Client(const std::string &address, int port)

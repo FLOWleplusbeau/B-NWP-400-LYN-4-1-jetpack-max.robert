@@ -5,7 +5,7 @@
 ** SetIdCommand
 */
 
-#include "SetIdCommand.hpp"
+#include "SetId.hpp"
 
 void ClientCommandSetId::apply(GameState &g) {
     g.setCurrentPlayer(this->_id);
