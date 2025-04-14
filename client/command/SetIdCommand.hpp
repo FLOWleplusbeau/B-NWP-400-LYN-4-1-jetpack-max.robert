@@ -13,8 +13,10 @@
 class SetIdCommand : public ClientCommand {
     public:
         SetIdCommand(Packet &packet);
+        SetIdCommand(int id);
     
         void apply(GameState &g) override;
+        Packet getPacket() const override;
     private:
         int _id;
 };

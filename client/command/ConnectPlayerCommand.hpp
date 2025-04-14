@@ -13,8 +13,10 @@
 class ConnectPlayerCommand : public ClientCommand {
     public:
         ConnectPlayerCommand(Packet &packet);
+        ConnectPlayerCommand(int id);
     
         void apply(GameState &g) override;
+        Packet getPacket() const override;
     private:
         int _id;
 };

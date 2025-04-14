@@ -14,8 +14,10 @@
 class MoveCommand : public ClientCommand {
     public:
         MoveCommand(Packet &packet);
+        MoveCommand(int x, int y);
     
         void apply(GameState &g) override;
+        Packet getPacket() const override;
     private:
         int _x;
         int _y;
