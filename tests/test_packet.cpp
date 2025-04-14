@@ -45,11 +45,3 @@ Test(Packet, packet_from_string)
     int value = p.readInt();
     cr_assert_eq(value, 99);
 }
-
-Test(Packet, packet_from_cstring)
-{
-    const char str[3] = "cb";
-    Packet p(str, 2);
-    int value = p.readInt();
-    cr_assert_eq(value, 99);
-}

@@ -19,6 +19,7 @@ CLIENT_SRCS		=	client/main.cpp						\
 					client/command/MoveCommand.cpp		\
 					common/Socket.cpp					\
 					common/Packet.cpp					\
+					common/PacketArena.cpp					\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 

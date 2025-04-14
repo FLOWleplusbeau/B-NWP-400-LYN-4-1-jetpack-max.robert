@@ -9,6 +9,7 @@
     #define CLIENT_HPP_
 
 #include "../common/Socket.hpp"
+#include "../common/PacketArena.hpp"
 #include "state/GameState.hpp"
 #include "SFML.hpp"
 #include "../common/CommandFactory.hpp"
@@ -27,6 +28,7 @@ class Client {
         SFML _app;
         GameState _gameState;
         CommandFactory<ClientCommand> _commandFactory;
+        PacketArena _packetArena;
 };
 
 

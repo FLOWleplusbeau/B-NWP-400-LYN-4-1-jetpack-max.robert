@@ -12,6 +12,7 @@
 #include <string>
 #include "Client.hpp"
 #include "../common/Packet.hpp"
+#include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
 #include "command/MoveCommand.hpp"
 #include "command/SetIdCommand.hpp"
@@ -76,16 +77,26 @@ int Client::runConnection()
             std::cerr << "Server closed the connection." << std::endl;
             break;
         }
-        const char *data = message.c_str();
-        size_t size = message.size();
-        Packet packet(data, size);
-        std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
-        if (command) {
-            command->apply(this->_gameState);
-        } else {
-            std::cerr << "Unknown command type." << std::endl;
+        this->_packetArena.addData(message);
+        std::vector<Packet> packets = this->_packetArena.getValidPacket();
+        for (Packet &packet : packets) {
+            std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+
+            if (command) {
+                command->apply(this->_gameState);
+            } else {
+                std::cerr << "Unknown command type." << std::endl;
+            }
+            packet.printBytes();
         }
-        packet.printBytes();
+        // Packet packet(message);
+        // std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+        // if (command) {
+        //     command->apply(this->_gameState);
+        // } else {
+        //     std::cerr << "Unknown command type." << std::endl;
+        // }
+        // packet.printBytes();
     }
     return 0;
 }

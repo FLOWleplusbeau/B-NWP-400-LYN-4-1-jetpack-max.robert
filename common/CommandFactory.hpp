@@ -26,6 +26,7 @@ class CommandFactory {
         std::unique_ptr<T> createCommand(Packet &packet)
         {
             PacketType type = static_cast<PacketType>(packet.readInt());
+            int size = packet.readInt();
             auto it = commandMap.find(type);
             if (it != commandMap.end()) {
                 return it->second(packet);

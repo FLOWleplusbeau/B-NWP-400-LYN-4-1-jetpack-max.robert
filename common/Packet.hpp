@@ -33,7 +33,7 @@ class Packet {
         void printBytes();
     private:
         std::vector<char> buffer;
-        size_t offset = 0;
+        size_t readOffset = 0;
 };
 
 #endif /* !PACKET_HPP_ */

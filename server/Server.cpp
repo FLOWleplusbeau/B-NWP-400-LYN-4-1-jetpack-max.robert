@@ -84,6 +84,7 @@ void Server::serverLoop() {
             start = now;
             Packet packet;
             packet.writeInt(static_cast<int>(PacketType::MOVE));
+            packet.writeInt(16);
             packet.writeInt(left ? 500 : 100);
             packet.writeInt(300);
             this->broadcastMessage(packet.getStringData());
@@ -127,13 +128,17 @@ void Server::handleNewConnection() {
     }
     Packet connectPacket;
     connectPacket.writeInt(static_cast<int>(PacketType::SET_ID));
+    connectPacket.writeInt(12);
     connectPacket.writeInt(client_index);
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
+    connectPacket.printBytes();
 
     Packet packet;
     packet.writeInt(static_cast<int>(PacketType::CONNECT_PLAYER));
+    packet.writeInt(12);
     packet.writeInt(client_index);
     this->broadcastMessage(packet.getStringData());
+    packet.printBytes();
 }
 
 void Server::handleClientMessage(int i) {
