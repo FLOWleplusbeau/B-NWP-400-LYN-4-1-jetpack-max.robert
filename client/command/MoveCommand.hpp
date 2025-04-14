@@ -9,18 +9,14 @@
     #define MOVECOMMAND_HPP_
 
 #include "ClientCommand.hpp"
-#include "../../common/Packet.hpp"
+#include "../../common/command/CommandMove.hpp"
 
-class MoveCommand : public ClientCommand {
+class ClientCommandMove : public ClientCommand, public CommandMove {
     public:
-        MoveCommand(Packet &packet);
-        MoveCommand(int x, int y);
-    
+        ClientCommandMove(Packet &packet) : CommandMove(packet) {};
+        ClientCommandMove(int id, float x, float y) : CommandMove(x, y) {};
+        // Packet getPacket() const override {return CommandMove::getPacket();}
         void apply(GameState &g) override;
-        Packet getPacket() const override;
-    private:
-        int _x;
-        int _y;
 };
 
 

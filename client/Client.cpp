@@ -22,11 +22,11 @@
 Client::Client(const std::string &address, int port)
 {
     _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<MoveCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });
     _commandFactory.registerCommand(PacketType::SET_ID,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<SetIdCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ConnectPlayerCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);

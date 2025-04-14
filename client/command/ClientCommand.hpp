@@ -9,14 +9,12 @@
     #define CLIENTCOMMAND_HPP_
 
 #include "../state/GameState.hpp"
-#include "../../common/Packet.hpp"
 
 
 class ClientCommand {
     public:
         virtual ~ClientCommand() = default;
         virtual void apply(GameState &g) = 0;
-        virtual Packet getPacket() const = 0;
 };
 
     

@@ -8,17 +8,15 @@
 #ifndef CONNECTPLAYERCOMMAND_HPP_
     #define CONNECTPLAYERCOMMAND_HPP_
 
- #include "ClientCommand.hpp"
+#include "ClientCommand.hpp"
+#include "../../common/command/CommandConnectPlayer.hpp"
 
-class ConnectPlayerCommand : public ClientCommand {
+class ClientCommandConnectPlayer : public CommandConnectPlayer, public ClientCommand {
     public:
-        ConnectPlayerCommand(Packet &packet);
-        ConnectPlayerCommand(int id);
-    
+        ClientCommandConnectPlayer(Packet &packet) : CommandConnectPlayer(packet) {};
+        ClientCommandConnectPlayer(int id) : CommandConnectPlayer(id) {};
+        // Packet getPacket() const override {return CommandConnectPlayer::getPacket();}
         void apply(GameState &g) override;
-        Packet getPacket() const override;
-    private:
-        int _id;
 };
 
 #endif /* !CONNECTPLAYERCOMMAND_HPP_ */
