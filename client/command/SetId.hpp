@@ -9,14 +9,13 @@
     #define SETIDCOMMAND_HPP_
 
 #include "ClientCommand.hpp"
+#include "../../common/command/CommandSetId.hpp"
 
-class SetIdCommand : public ClientCommand {
+class ClientCommandSetId : public ClientCommand, public CommandSetId {
     public:
-        SetIdCommand(Packet &packet);
-    
+        ClientCommandSetId(Packet &packet) : CommandSetId(packet) {};
+        ClientCommandSetId(int id) : CommandSetId(id) {};
         void apply(GameState &g) override;
-    private:
-        int _id;
 };
 
 #endif /* !SETIDCOMMAND_HPP_ */

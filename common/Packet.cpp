@@ -44,16 +44,16 @@ size_t Packet::getSize() const {
 int Packet::readInt() {
     int value;
 
-    std::memcpy(&value, this->buffer.data() + offset, sizeof(int));
-    this->offset += sizeof(int);
+    std::memcpy(&value, this->buffer.data() + readOffset, sizeof(int));
+    this->readOffset += sizeof(int);
     return value;
 }
 
 std::string Packet::readString() {
     int len = this->readInt();
     
-    std::string str(this->buffer.data() + offset, len);
-    offset += len;
+    std::string str(this->buffer.data() + readOffset, len);
+    readOffset += len;
     return str;
 }
 

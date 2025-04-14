@@ -12,20 +12,21 @@
 #include <string>
 #include "Client.hpp"
 #include "../common/Packet.hpp"
+#include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
-#include "command/MoveCommand.hpp"
-#include "command/SetIdCommand.hpp"
-#include "command/ConnectPlayerCommand.hpp"
+#include "command/Move.hpp"
+#include "command/SetId.hpp"
+#include "command/ConnectPlayer.hpp"
 
 
 Client::Client(const std::string &address, int port)
 {
     _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<MoveCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });
     _commandFactory.registerCommand(PacketType::SET_ID,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<SetIdCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ConnectPlayerCommand>(p); });
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -76,16 +77,26 @@ int Client::runConnection()
             std::cerr << "Server closed the connection." << std::endl;
             break;
         }
-        const char *data = message.c_str();
-        size_t size = message.size();
-        Packet packet(data, size);
-        std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
-        if (command) {
-            command->apply(this->_gameState);
-        } else {
-            std::cerr << "Unknown command type." << std::endl;
+        this->_packetArena.addData(message);
+        std::vector<Packet> packets = this->_packetArena.getValidPacket();
+        for (Packet &packet : packets) {
+            std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+
+            if (command) {
+                command->apply(this->_gameState);
+            } else {
+                std::cerr << "Unknown command type." << std::endl;
+            }
+            packet.printBytes();
         }
-        packet.printBytes();
+        // Packet packet(message);
+        // std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+        // if (command) {
+        //     command->apply(this->_gameState);
+        // } else {
+        //     std::cerr << "Unknown command type." << std::endl;
+        // }
+        // packet.printBytes();
     }
     return 0;
 }

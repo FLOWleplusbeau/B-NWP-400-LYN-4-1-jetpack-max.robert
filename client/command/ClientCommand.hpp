@@ -9,7 +9,6 @@
     #define CLIENTCOMMAND_HPP_
 
 #include "../state/GameState.hpp"
-#include "../../common/Packet.hpp"
 
 
 class ClientCommand {

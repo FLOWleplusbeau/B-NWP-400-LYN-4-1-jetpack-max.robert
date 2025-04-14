@@ -5,13 +5,10 @@
 ** SetIdCommand
 */
 
-#include "SetIdCommand.hpp"
+#include "SetId.hpp"
 
-SetIdCommand::SetIdCommand(Packet &packet) {
-    this->_id = packet.readInt();
-}
-
-void SetIdCommand::apply(GameState &g) {
+void ClientCommandSetId::apply(GameState &g) {
     g.setCurrentPlayer(this->_id);
     g.addPlayer(this->_id);
 }
+

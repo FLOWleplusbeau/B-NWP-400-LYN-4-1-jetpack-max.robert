@@ -5,15 +5,10 @@
 ** MoveCommand
 */
 
-#include "MoveCommand.hpp"
+#include "Move.hpp"
 
 
-MoveCommand::MoveCommand(Packet &packet) {
-    this->_x = packet.readInt();
-    this->_y = packet.readInt();
-}
-
-void MoveCommand::apply(GameState &g) {
+void ClientCommandMove::apply(GameState &g) {
     std::shared_ptr<PlayerState> player = g.getPlayer(g.getCurrentPlayerId());
     if (player) {
         player->setPosition(this->_x, this->_y);
