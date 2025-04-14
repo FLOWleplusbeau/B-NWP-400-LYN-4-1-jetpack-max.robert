@@ -6,6 +6,7 @@
 ##
 
 CC	=	g++
+CXXFLAGS = -std=c++14
 
 CLIENT_NAME		=	jetpack_client
 
@@ -20,7 +21,7 @@ CLIENT_SRCS		=	client/main.cpp						\
 					common/Socket.cpp					\
 					common/Packet.cpp					\
 
-CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
+CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system ${CXXFLAGS}
 
 SERVER_NAME 	=	jetpack_server
 
@@ -30,7 +31,7 @@ SERVER_SRCS		=	server/main.cpp				\
 					common/Socket.cpp			\
 					common/Packet.cpp			\
 
-SERVER_FLAGS	=
+SERVER_FLAGS	=	${CXXFLAGS}
 
 TEST_SRCS		=	tests/test_packet.cpp		\
 					common/Packet.cpp
@@ -57,9 +58,11 @@ fclean:	clean
 	rm -f  $(SERVER_NAME)
 
 tests_run:
-	$(CC) $(TEST_SRCS) $(SRCS) -o $(TEST_BIN) $(TEST_FLAGS)
+	$(CC) $(TEST_SRCS) $(SRCS) -o $(TEST_BIN) $(TEST_FLAGS) ${CXXFLAGS}
 	./$(TEST_BIN) --verbose
 	gcovr --exclude-throw-branches --exclude-unreachable-branches \
 	-e ./ --txt-metric branch
 
 re:	fclean	all
+
+.PHONY: all client server clean fclean tests_run re
