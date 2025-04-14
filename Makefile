@@ -9,30 +9,37 @@ CC	=	g++
 
 CLIENT_NAME		=	jetpack_client
 
-CLIENT_SRCS		=	client/main.cpp						\
-					client/Client.cpp					\
-					client/SFML.cpp						\
-					client/state/GameState.cpp			\
-					client/state/PlayerState.cpp		\
+CLIENT_SRCS		=	client/main.cpp							\
+					client/Client.cpp						\
+					client/SFML.cpp							\
+					client/state/GameState.cpp				\
+					client/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \
-					common/command/CommandMove.cpp		\
-					common/command/CommandSetId.cpp		\
-					client/command/ConnectPlayer.cpp	\
-					client/command/Move.cpp				\
-					client/command/SetId.cpp			\
-					common/Socket.cpp					\
-					common/Packet.cpp					\
-					common/PacketArena.cpp				\
+					common/command/CommandMove.cpp			\
+					common/command/CommandSetId.cpp			\
+					client/command/ConnectPlayer.cpp		\
+					client/command/Move.cpp					\
+					client/command/SetId.cpp				\
+					common/Socket.cpp						\
+					common/Packet.cpp						\
+					common/PacketArena.cpp					\
 
 CLIENT_FLAGS	=	-lsfml-graphics -lsfml-window -lsfml-system
 
 SERVER_NAME 	=	jetpack_server
 
-SERVER_SRCS		=	server/main.cpp				\
-					server/Server.cpp			\
-					server/ClientHandler.cpp	\
-					common/Socket.cpp			\
-					common/Packet.cpp			\
+SERVER_SRCS		=	server/main.cpp							\
+					server/Server.cpp						\
+					server/ClientHandler.cpp				\
+					common/command/CommandConnectPlayer.cpp \
+					common/command/CommandMove.cpp			\
+					common/command/CommandSetId.cpp			\
+					server/command/ConnectPlayer.cpp		\
+					server/command/Move.cpp					\
+					server/command/SetId.cpp				\
+					common/Socket.cpp						\
+					common/Packet.cpp						\
+					common/PacketArena.cpp					\
 
 SERVER_FLAGS	=
 

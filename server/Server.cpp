@@ -9,6 +9,10 @@
 #include "Server.hpp"
 #include "../common/Socket.hpp"
 #include "../common/Packet.hpp"
+#include "command/ConnectPlayer.hpp"
+#include "command/Move.hpp"
+#include "command/ServerCommand.hpp"
+#include "command/SetId.hpp"
 #include <chrono>
 #include <iostream>
 
@@ -22,6 +26,12 @@ Server::Server(int port) {
     for (auto &client : _clientsList) {
         client = nullptr;
     }
+    _commandFactory.registerCommand(PacketType::MOVE,
+        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandMove>(p); });
+    _commandFactory.registerCommand(PacketType::SET_ID,
+        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSetId>(p); });
+    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
+        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
 }
 
 int Server::addClient(int clientFd) {
@@ -82,11 +92,8 @@ void Server::serverLoop() {
         std::chrono::duration<double> elapsed = now - start;
         if (elapsed.count() > 5.0) {
             start = now;
-            Packet packet;
-            packet.writeInt(static_cast<int>(PacketType::MOVE));
-            packet.writeInt(16);
-            packet.writeInt(left ? 500 : 100);
-            packet.writeInt(300);
+            ServerCommandMove moveCommand(0, left ? 500 : 100, 300);
+            Packet packet = moveCommand.getPacket();
             this->broadcastMessage(packet.getStringData());
             left = 1 - left;
             packet.printBytes();
@@ -126,17 +133,13 @@ void Server::handleNewConnection() {
         close(clientFd);
         return;
     }
-    Packet connectPacket;
-    connectPacket.writeInt(static_cast<int>(PacketType::SET_ID));
-    connectPacket.writeInt(12);
-    connectPacket.writeInt(client_index);
+    ServerCommandSetId setIdCommand(client_index);
+    Packet connectPacket = setIdCommand.getPacket();
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
     connectPacket.printBytes();
 
-    Packet packet;
-    packet.writeInt(static_cast<int>(PacketType::CONNECT_PLAYER));
-    packet.writeInt(12);
-    packet.writeInt(client_index);
+    ServerCommandConnectPlayer connectPlayerCommand(client_index);
+    Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());
     packet.printBytes();
 }

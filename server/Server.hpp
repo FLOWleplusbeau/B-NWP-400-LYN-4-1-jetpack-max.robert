@@ -15,8 +15,11 @@
     #include <arpa/inet.h>
     #include "../common/Socket.hpp"
     #include "ClientHandler.hpp"
+    #include "../common/CommandFactory.hpp"
 
     #define MAX_CLIENT 5
+
+class ServerCommand;
 
 class Server {
     public:
@@ -37,6 +40,7 @@ class Server {
         void handleConnections();
         void handleNewConnection();
         void handleClientMessage(int i);
+        CommandFactory<ServerCommand> _commandFactory;
 };
 
 #endif //BS_SERVER_HPP
