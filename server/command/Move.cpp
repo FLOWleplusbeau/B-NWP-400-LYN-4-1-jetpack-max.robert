@@ -6,7 +6,10 @@
 */
 
 #include "Move.hpp"
+#include "../Server.hpp"
+#include <iostream>
 
 void ServerCommandMove::apply(Server &s) {
-    return;
+    s.getGameState().getPlayer(_id)->setPosition(_x, _y);
+    std::cout << "Player " << _id << " moved to (" << _x << ", " << _y << ")" << std::endl;
 }

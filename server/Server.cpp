@@ -90,7 +90,7 @@ void Server::serverLoop() {
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 0.01) {
+        if (elapsed.count() > 0.2) {
             start = now;
             std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
             for (const auto &[player, playerState] : playerList) {
@@ -167,7 +167,7 @@ void Server::handleClientMessage(int i) {
     }
 
     char buffer[1024] = {0};
-    ssize_t bytes = recv(this->_fds[i + 1].fd, buffer, sizeof(buffer), 0);
+    ssize_t bytes = read(this->_fds[i + 1].fd, buffer, sizeof(buffer));
 
     if (bytes <= 0) {
         std::cout << "Client " << i << " disconnected." << std::endl;
@@ -175,6 +175,17 @@ void Server::handleClientMessage(int i) {
     } else {
         std::cout << "Message from client " << i << ": " << buffer << std::endl;
     }
+    Packet packet(buffer, bytes);
+    std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
+    if (command) {
+        command->apply(*this);
+    } else {
+        std::cerr << "Error: Unknown command type." << std::endl;
+    }
+}
+
+GameState &Server::getGameState() {
+    return this->_gameState;
 }
 
 Server::~Server() {}

@@ -72,6 +72,13 @@ int Client::run()
 int Client::runConnection()
 {
     while (1) {
+        std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(0);
+        if (currentPlayer) {
+            // ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
+            ClientCommandMove moveCommand(currentPlayer->getId(), 100, 100);
+            Packet packet = moveCommand.getPacket();
+            this->_socket.sendMessage(packet.getStringData());
+        }
         std::string message = this->_socket.receive();
         if (message.empty()) {
             std::cerr << "Server closed the connection." << std::endl;
