@@ -8,8 +8,9 @@
 #ifndef BS_SFML_HPP
 #define BS_SFML_HPP
 
-#include "state/GameState.hpp"
-#include "state/PlayerState.hpp"
+#include "../state/GameState.hpp"
+#include "../state/PlayerState.hpp"
+#include "Player.hpp"
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <unordered_map>
@@ -24,11 +25,12 @@ class SFML {
         void processEvents(GameState &state, float deltaTime);
         void update(GameState &state);
         void render();
-        void createCube(std::shared_ptr<PlayerState> player);
-        void drawCube(std::shared_ptr<PlayerState> player);
+        void createPlayer(std::shared_ptr<PlayerState> playerState);
 
         sf::RenderWindow _window;
-        std::unordered_map<int, sf::RectangleShape> _cubes;
+        std::unordered_map<int, Player> _players;
+        sf::Texture _backgroundTexture;
+        sf::Sprite _backgroundSprite;
 };
 
 #endif //BS_SFML_HPP
