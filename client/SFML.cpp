@@ -6,8 +6,6 @@
 */
 
 #include "SFML.hpp"
-#include "state/GameState.hpp"
-#include "state/PlayerState.hpp"
 #include <memory>
 #include <iostream>
 

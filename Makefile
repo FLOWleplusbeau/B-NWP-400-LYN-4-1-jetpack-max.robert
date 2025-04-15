@@ -13,8 +13,8 @@ CLIENT_NAME		=	jetpack_client
 CLIENT_SRCS		=	client/main.cpp							\
 					client/Client.cpp						\
 					client/SFML.cpp							\
-					client/state/GameState.cpp				\
-					client/state/PlayerState.cpp			\
+					common/state/GameState.cpp				\
+					common/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \
 					common/command/CommandMove.cpp			\
 					common/command/CommandSetId.cpp			\
