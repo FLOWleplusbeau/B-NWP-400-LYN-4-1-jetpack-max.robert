@@ -90,13 +90,17 @@ void Server::serverLoop() {
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 5.0) {
+        if (elapsed.count() > 0.01) {
             start = now;
-            ServerCommandMove moveCommand(0, left ? 500 : 100, 300);
-            Packet packet = moveCommand.getPacket();
-            this->broadcastMessage(packet.getStringData());
-            left = 1 - left;
-            packet.printBytes();
+            std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+            for (const auto &[player, playerState] : playerList) {
+                if (_clientsList.at(player)) {
+                    ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
+                    Packet packet = moveCommand.getPacket();
+                    this->broadcastMessage(packet.getStringData());
+                    packet.printBytes();
+                }
+            }
         }
     }
 }
@@ -153,6 +157,8 @@ void Server::handleNewConnection() {
     Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());
     packet.printBytes();
+
+    this->_gameState.addPlayer(client_index);
 }
 
 void Server::handleClientMessage(int i) {
