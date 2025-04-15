@@ -22,14 +22,19 @@ SFML::~SFML() {
 }
 
 void SFML::run(GameState &state) {
+    sf::Clock clock;
     while (_window.isOpen()) {
-        processEvents(state);
+
+        sf::Time elapsed = clock.restart();
+        float deltaTime = elapsed.asSeconds();
+        processEvents(state, deltaTime);
+        state.update(deltaTime);
         update(state);
         render();
     }
 }
 
-void SFML::processEvents(GameState &state) {
+void SFML::processEvents(GameState &state, float deltaTime) {
     sf::Event event;
     std::shared_ptr<PlayerState> player = state.getPlayer(state.getCurrentPlayerId());
 
@@ -42,20 +47,19 @@ void SFML::processEvents(GameState &state) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::Z) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-                player->move(0, -player->getSpeed());
-    
+                player->addSpeed(JUMPFORCE, deltaTime);
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-                player->move(0, player->getSpeed());
+                player->move(0, 10);
     
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::Q) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-                player->move(-player->getSpeed(), 0);
+                player->move(-10, 0);
     
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-                player->move(player->getSpeed(), 0);
+                player->move(10, 0);
         }
     }
 
