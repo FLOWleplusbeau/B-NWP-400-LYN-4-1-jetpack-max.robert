@@ -41,7 +41,7 @@ void PlayerState::setPosition(int x, int y) {
 }
 
 void PlayerState::addSpeed(float speed, float deltaTime) {
-    _speed += speed;
+    _speed += -speed * deltaTime;
 }
 
 int PlayerState::getPositionX() const {

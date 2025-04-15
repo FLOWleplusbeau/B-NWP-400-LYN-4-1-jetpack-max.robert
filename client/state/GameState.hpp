@@ -11,22 +11,26 @@
 #include <unordered_map>
 #include <memory>
 #include "PlayerState.hpp"
+#include <chrono>
 
 class GameState {
     public:
         GameState();
         ~GameState();
-        void update(float deltaTime);
+        void update();
         int addPlayer(int id);
         void removePlayer(int id);
         std::shared_ptr<PlayerState> getPlayer(int id);
         std::unordered_map<int, std::shared_ptr<PlayerState>> &getPlayerList();
         int getCurrentPlayerId() const;
         void setCurrentPlayer(int id);
+        float getDeltaTime() const;
     private:
         void handleEvents();
         std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
-        int _current_player_id;
+        int _currentPlayerId;
+        float _dt;
+        std::chrono::time_point<std::chrono::high_resolution_clock> lastTime;
 };
 
 #endif /* !GAME_HPP_ */
