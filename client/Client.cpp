@@ -71,11 +71,13 @@ int Client::run()
 
 int Client::runConnection()
 {
+    std::chrono::milliseconds interval(100);
     while (1) {
-        std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(0);
+        std::this_thread::sleep_for(interval);
+        std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
         if (currentPlayer) {
-            // ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
-            ClientCommandMove moveCommand(currentPlayer->getId(), 100, 100);
+            ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
+            std::cout << "Current Player: " << currentPlayer->getId() << "Pos: " << currentPlayer->getPositionX() << " " << currentPlayer->getPositionY() << std::endl;
             Packet packet = moveCommand.getPacket();
             this->_socket.sendMessage(packet.getStringData());
         }
