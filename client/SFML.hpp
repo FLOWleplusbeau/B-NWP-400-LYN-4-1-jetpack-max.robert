@@ -21,7 +21,7 @@ class SFML {
 
         void run(GameState &state);
     private:
-        void processEvents(GameState &state);
+        void processEvents(GameState &state, float deltaTime);
         void update(GameState &state);
         void render();
         void createCube(std::shared_ptr<PlayerState> player);
