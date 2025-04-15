@@ -8,17 +8,19 @@
 #include "CommandMove.hpp"
 
 CommandMove::CommandMove(Packet &packet) {
+    this->_id = packet.readInt();
     this->_x = packet.readInt();
     this->_y = packet.readInt();
 }
 
-CommandMove::CommandMove(int x, int y) : _x(x), _y(y) {}
+CommandMove::CommandMove(int id, int x, int y) : _id(id), _x(x), _y(y) {}
 
 
 Packet CommandMove::getPacket() const {
     Packet packet;
     packet.writeInt(static_cast<int>(PacketType::MOVE));
-    packet.writeInt(sizeof(int) * 4);
+    packet.writeInt(sizeof(int) * 3);
+    packet.writeInt(this->_id);
     packet.writeInt(this->_x);
     packet.writeInt(this->_y);
     return packet;

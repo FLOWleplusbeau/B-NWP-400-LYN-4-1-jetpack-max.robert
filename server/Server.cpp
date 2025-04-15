@@ -138,6 +138,17 @@ void Server::handleNewConnection() {
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
     connectPacket.printBytes();
 
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (i == client_index) {
+            continue;
+        }
+        if (_clientsList[i]) {
+            ServerCommandConnectPlayer connectPlayerCommand(i);
+            Packet packet = connectPlayerCommand.getPacket();
+            _clientsList[client_index]->sendMessage(packet.getStringData());
+            packet.printBytes();
+        }
+    }
     ServerCommandConnectPlayer connectPlayerCommand(client_index);
     Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());

@@ -14,10 +14,11 @@
 class CommandMove : public Command {
     public:
         CommandMove(Packet &packet);
-        CommandMove(int x, int y);
+        CommandMove(int id, int x, int y);
     
         Packet getPacket() const override;
     protected:
+        int _id;
         int _x;
         int _y;
 };
