@@ -16,7 +16,7 @@ class GameState {
     public:
         GameState();
         ~GameState();
-        void update();
+        void update(float deltaTime);
         int addPlayer(int id);
         void removePlayer(int id);
         std::shared_ptr<PlayerState> getPlayer(int id);

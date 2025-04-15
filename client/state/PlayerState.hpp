@@ -8,14 +8,18 @@
 #ifndef PLAYER_HPP_
     #define PLAYER_HPP_
 
+#define GRAVITY 10
+#define JUMPFORCE -2
+
 class PlayerState {
     public:
         PlayerState(int id, int x, int y);
         ~PlayerState();
-        void update();
+        void update(float deltaTime);
         int getId() const;
         void setId(int id);
         void setPosition(int x, int y);
+        void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;
         int getWidth() const;
@@ -28,7 +32,7 @@ class PlayerState {
         int _y;
         int _width;
         int _height;
-        int _speed;
+        float _speed;
 };
 
 

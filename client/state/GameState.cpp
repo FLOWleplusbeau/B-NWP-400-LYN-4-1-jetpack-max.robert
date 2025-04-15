@@ -12,9 +12,9 @@
 GameState::GameState() {}
 GameState::~GameState() {}
 
-void GameState::update() {
+void GameState::update(float deltaTime) {
     for (auto &player : _playerList) {
-        player.second->update();
+        player.second->update(deltaTime);
     }
 }
 

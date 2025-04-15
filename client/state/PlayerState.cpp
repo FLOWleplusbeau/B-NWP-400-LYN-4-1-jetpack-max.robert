@@ -6,12 +6,29 @@
 */
 
 #include "PlayerState.hpp"
-PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y), _height(40), _width(20), _speed(10) {}
+#include <cstdio>
+
+PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y), _height(40), _width(20), _speed(0) {}
 PlayerState::~PlayerState() {}
 
-void PlayerState::update() {
-    // Update player state logic here
+void PlayerState::update(float deltaTime) {
+
+    _speed += GRAVITY * deltaTime;
+    if (_speed > 10)
+        _speed = 10;
+    if (_speed < -10)
+        _speed = -10;
+    _y += _speed;
+    if (_y > 600 - _height){
+        _y = 600 - _height;
+        _speed = 0;
+    }
+    if (_y < 0){
+        _y = 0;
+        _speed = 0;
+    }
 }
+
 int PlayerState::getId() const {
     return _id;
 }
@@ -21,6 +38,10 @@ void PlayerState::setId(int id) {
 void PlayerState::setPosition(int x, int y) {
     _x = x;
     _y = y;
+}
+
+void PlayerState::addSpeed(float speed, float deltaTime) {
+    _speed += speed;
 }
 
 int PlayerState::getPositionX() const {
