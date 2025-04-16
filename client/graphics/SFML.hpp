@@ -11,6 +11,7 @@
 #include "../state/GameState.hpp"
 #include "../state/PlayerState.hpp"
 #include "Player.hpp"
+#include "fix_char_traits.hpp"
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <unordered_map>
@@ -26,11 +27,12 @@ class SFML {
         void update(GameState &state);
         void render();
         void createPlayer(std::shared_ptr<PlayerState> playerState);
-
-        sf::RenderWindow _window;
+    private:
+        sf::RenderWindow                _window;
         std::unordered_map<int, Player> _players;
-        sf::Texture _backgroundTexture;
-        sf::Sprite _backgroundSprite;
+        sf::Texture                     _backgroundTexture;
+        sf::Sprite                      _backgroundSprite;
+        int                             _backgroundOffset;
 };
 
 #endif //BS_SFML_HPP

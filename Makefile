@@ -6,7 +6,7 @@
 ##
 
 CC	=	g++
-CXXFLAGS = -std=c++14
+CXXFLAGS = -std=c++17
 
 CLIENT_NAME		=	jetpack_client
 

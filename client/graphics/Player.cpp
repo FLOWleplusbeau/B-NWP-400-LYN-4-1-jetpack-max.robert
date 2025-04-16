@@ -17,7 +17,7 @@ Player::Player(int id) :
     _animationTimer(0),
     _currentFrame(0),
     _frameCount(4),
-    _frameDuration(0.1f),
+    _frameDuration(0.025f),
     _effectTimer(0),
     _effectDuration(0),
     _gravity(400.0f),
@@ -26,6 +26,7 @@ Player::Player(int id) :
     _spriteHeight(126)
 {
     init();
+    _position.x = 200;
 }
 
 Player::~Player() = default;
@@ -40,6 +41,8 @@ void Player::init()
     _playerSprite.setTextureRect(sf::IntRect(0, 0, _spriteWidth, _spriteHeight));
     _playerSprite.setOrigin(_spriteWidth / 2.0f, _spriteHeight / 2.0f);
     _initialized = true;
+    float scaleFactor = 0.5f;
+    _playerSprite.setScale(scaleFactor, scaleFactor);
     setDirection(WALK_LEFT);
 }
 
@@ -57,7 +60,6 @@ void Player::update(float deltaTime)
         }
     }
     applyGravity(deltaTime);
-    _position.x += _velocity.x * deltaTime;
     _position.y += _velocity.y * deltaTime;
     _playerSprite.setPosition(_position);
     updateAnimation(deltaTime);
@@ -108,7 +110,6 @@ void Player::updateSprite()
 
 void Player::setPosition(float x, float y)
 {
-    _position.x = x;
     _position.y = y;
     _playerSprite.setPosition(_position);
 }

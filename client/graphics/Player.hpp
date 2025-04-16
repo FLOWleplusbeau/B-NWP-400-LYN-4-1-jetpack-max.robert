@@ -7,16 +7,17 @@
 
 #ifndef GRAPHICS_PLAYER_HPP_
     #define GRAPHICS_PLAYER_HPP_
+    #include "fix_char_traits.hpp" 
     #include <SFML/Graphics.hpp>
     #include <string>
     #define SPSHEET_PATH "client/assets/player_sprite_sheet.png"
 
 enum Animation {
-    WALK_LEFT,  // Running animation (default movement)
-    JETPACK,    // When jetpack is active
-    ELECTIC_SHOCK,  // When hitting electricity
-    ON_FIRE,    // When hitting fire obstacles
-    IDLE        // Standing still (rarely used in Jetpack Joyride)
+    WALK_LEFT,
+    JETPACK,
+    ELECTIC_SHOCK,
+    ON_FIRE,
+    IDLE
 };
 
 class Player {
