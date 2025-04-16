@@ -32,6 +32,7 @@ class Server {
         void serverLoop();
         int getServerSocket() const;
         void broadcastMessage(const std::string &message);
+        void broadcastMessageExlude(const std::string &message, int exclude);
         GameState &getGameState();
     private:
         Socket _socket;

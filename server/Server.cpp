@@ -82,22 +82,31 @@ void Server::broadcastMessage(const std::string &message) {
     }
 }
 
+void Server::broadcastMessageExlude(const std::string &message, int exclude) {
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (_clientsList[i] && i != exclude) {
+            _clientsList[i]->sendMessage(message);
+        }
+    }
+}
+
 void Server::serverLoop() {
     int left = 0;
     auto start = std::chrono::high_resolution_clock::now();
 
     while (1) {
+        // this->_gameState.update();
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 0.2) {
+        if (elapsed.count() > 0.001) {
             start = now;
             std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
             for (const auto &[player, playerState] : playerList) {
                 if (_clientsList.at(player)) {
                     ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
                     Packet packet = moveCommand.getPacket();
-                    this->broadcastMessage(packet.getStringData());
+                    this->broadcastMessageExlude(packet.getStringData(), player);
                     packet.printBytes();
                 }
             }
