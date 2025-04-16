@@ -20,7 +20,6 @@ class SFML {
     public:
         SFML();
         ~SFML();
-
         void run(GameState &state);
     private:
         void processEvents(GameState &state, float deltaTime);

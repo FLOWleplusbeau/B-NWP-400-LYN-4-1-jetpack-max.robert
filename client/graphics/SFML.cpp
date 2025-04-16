@@ -18,15 +18,13 @@ SFML::SFML() {
         std::cerr << "Failed to load background texture!" << std::endl;
     } else {
         _backgroundSprite.setTexture(_backgroundTexture);
-        _backgroundTexture.setRepeated(true);
         sf::Vector2u textureSize = _backgroundTexture.getSize();
-        sf::IntRect textureRect(0, 0, 800, textureSize.y);
+        sf::IntRect textureRect(0, 0, textureSize.x, textureSize.y);
+        _backgroundSprite.setTextureRect(textureRect);
         if (textureSize.y != 600) {
-            textureRect.height = textureSize.y;
             float scaleFactor = 600.0f / textureSize.y;
             _backgroundSprite.setScale(1.0f, scaleFactor);
         }
-        _backgroundSprite.setTextureRect(textureRect);
     }
     _backgroundOffset = 0;
 }
@@ -74,9 +72,8 @@ void SFML::processEvents(GameState &state, float deltaTime) {
 }
 
 void SFML::update(GameState &state) {
-    sf::IntRect backgroundRect = _backgroundSprite.getTextureRect();
-    backgroundRect.left = _backgroundOffset % backgroundRect.width;
-    _backgroundSprite.setTextureRect(backgroundRect);
+    sf::Vector2u textureSize = _backgroundTexture.getSize();
+    _backgroundOffset = _backgroundOffset % textureSize.x;
     for (auto &playerPair : state.getPlayerList()) {
         int id = playerPair.first;
         std::shared_ptr<PlayerState> playerState = playerPair.second;
@@ -107,11 +104,12 @@ void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
 
 void SFML::render() {
     _window.clear(sf::Color::Black);
-    sf::IntRect rect = _backgroundSprite.getTextureRect();
+    sf::Vector2u textureSize = _backgroundTexture.getSize();
+    _backgroundSprite.setPosition(-_backgroundOffset, 0);
     _window.draw(_backgroundSprite);
     sf::Sprite secondBackground(_backgroundTexture);
-    secondBackground.setTextureRect(sf::IntRect(0, 0, rect.width, rect.height));
-    secondBackground.setPosition(rect.width - rect.left, 0);
+    secondBackground.setTextureRect(_backgroundSprite.getTextureRect());
+    secondBackground.setPosition(textureSize.x - _backgroundOffset, 0);
     secondBackground.setScale(_backgroundSprite.getScale());
     _window.draw(secondBackground);
     for (auto &playerPair : _players) {
