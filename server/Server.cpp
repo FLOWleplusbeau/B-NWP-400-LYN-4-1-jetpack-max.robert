@@ -61,13 +61,13 @@ void Server::removeClient(int index) {
 
     _clientsList[index]->disconnect();
     _clientsList[index].reset();
-    std::cout << "Client removed at index " << index << std::endl;
 
     for (int i = index + 1; i < _nbClients; ++i) {
         _fds[i] = _fds[i + 1];
     }
     _fds[_nbClients].fd = -1;
     _nbClients--;
+    std::cout << "Client removed at index " << index << std::endl;
 }
 
 int Server::getServerSocket() const {
@@ -99,7 +99,7 @@ void Server::serverLoop() {
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 0.001) {
+        if (elapsed.count() > 0.01) {
             start = now;
             std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
             for (const auto &[player, playerState] : playerList) {
@@ -181,9 +181,10 @@ void Server::handleClientMessage(int i) {
     if (bytes <= 0) {
         std::cout << "Client " << i << " disconnected." << std::endl;
         removeClient(i);
-    } else {
-        std::cout << "Message from client " << i << ": " << buffer << std::endl;
+        _gameState.removePlayer(i);
+        return;
     }
+
     Packet packet(buffer, bytes);
     std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
     if (command) {

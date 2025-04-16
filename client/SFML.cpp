@@ -7,7 +7,6 @@
 
 #include "SFML.hpp"
 #include <memory>
-#include <iostream>
 
 SFML::SFML() {
     // Create the main window
@@ -21,12 +20,7 @@ SFML::~SFML() {
 }
 
 void SFML::run(GameState &state) {
-    sf::Clock clock;
     while (_window.isOpen()) {
-
-        // sf::Time elapsed = clock.restart();
-        // float deltaTime = elapsed.asSeconds();
-        std::cout << "DeltaTime: " << state.getDeltaTime() << std::endl;
         processEvents(state, state.getDeltaTime());
         state.update();
         update(state);
@@ -34,7 +28,7 @@ void SFML::run(GameState &state) {
     }
 }
 
-void SFML::processEvents(GameState &state, float deltaTime) {
+void SFML::processEvents(GameState &state, float dt) {
     sf::Event event;
     std::shared_ptr<PlayerState> player = state.getPlayer(state.getCurrentPlayerId());
 
@@ -48,7 +42,7 @@ void SFML::processEvents(GameState &state, float deltaTime) {
                 sf::Keyboard::isKeyPressed(sf::Keyboard::Z) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::W))
                 {
-                    player->addSpeed(JUMPFORCE, deltaTime);
+                    player->addSpeed(JUMPFORCE, dt);
                 }
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) ||
                 sf::Keyboard::isKeyPressed(sf::Keyboard::S))
