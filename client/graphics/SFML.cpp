@@ -56,13 +56,10 @@ void SFML::processEvents(GameState &state, float deltaTime) {
     if (playerState) {
         _backgroundOffset += 2;
         if (_players.find(playerState->getId()) != _players.end()) {
-            Player &player = _players[playerState->getId()];
+            PlayerGraphic &player = _players[playerState->getId()];
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
                 sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
-                player.activateJetpack(true);
                 playerState->addSpeed(JUMPFORCE, deltaTime);
-            } else {
-                player.activateJetpack(false);
             }
         }
     }
@@ -77,10 +74,7 @@ void SFML::update(GameState &state) {
         if (_players.find(id) == _players.end()) {
             createPlayer(playerState);
         }
-        Player &player = _players[id];
-        player.setVelocity(0.0f, playerState->getSpeed());
-        player.setPosition(200, static_cast<float>(playerState->getPositionY()));
-        player.update(1.0f/60.0f);
+        _players[id].update(playerState);
     }
     for (auto it = _players.begin(); it != _players.end();) {
         if (state.getPlayer(it->first) == nullptr) {
@@ -92,10 +86,7 @@ void SFML::update(GameState &state) {
 }
 
 void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
-    Player player(playerState->getId());
-    player.init();
-    player.setPosition(static_cast<float>(playerState->getPositionX()),
-                       static_cast<float>(playerState->getPositionY()));
+    PlayerGraphic player;
     _players[playerState->getId()] = player;
 }
 
