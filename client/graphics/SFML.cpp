@@ -6,8 +6,8 @@
 */
 
 #include "SFML.hpp"
-#include "../state/GameState.hpp"
-#include "../state/PlayerState.hpp"
+#include "../../common/state/GameState.hpp"
+#include "../../common/state/PlayerState.hpp"
 #include <memory>
 #include <iostream>
 
@@ -35,12 +35,9 @@ SFML::~SFML() {
 }
 
 void SFML::run(GameState &state) {
-    sf::Clock clock;
     while (_window.isOpen()) {
-        sf::Time elapsed = clock.restart();
-        float deltaTime = elapsed.asSeconds();
-        processEvents(state, deltaTime);
-        state.update(deltaTime);
+        processEvents(state, state.getDeltaTime());
+        state.update();
         update(state);
         render();
     }

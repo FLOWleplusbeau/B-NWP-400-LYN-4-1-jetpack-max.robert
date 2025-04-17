@@ -8,8 +8,8 @@
 #ifndef BS_SFML_HPP
 #define BS_SFML_HPP
 
-#include "../state/GameState.hpp"
-#include "../state/PlayerState.hpp"
+#include "../../common/state/GameState.hpp"
+#include "../../common/state/PlayerState.hpp"
 #include "Player.hpp"
 #include "fix_char_traits.hpp"
 #include <SFML/Graphics.hpp>
