@@ -6,7 +6,18 @@
 */
 
 #include "Move.hpp"
+#include "../Server.hpp"
+#include <iostream>
+#include <memory>
 
 void ServerCommandMove::apply(Server &s) {
-    return;
+    
+    std::shared_ptr<PlayerState> player = s.getGameState().getPlayer(_id);
+    if (!player) {
+        std::cerr << "Error: Player " << _id << " not found." << std::endl;
+        return;
+    }
+
+    player->setPosition(_x, _y);
+    std::cout << "Player " << _id << " moved to (" << _x << ", " << _y << ")" << std::endl;
 }

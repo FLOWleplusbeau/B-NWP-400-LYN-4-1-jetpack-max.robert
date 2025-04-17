@@ -10,7 +10,7 @@
 
 #include "../common/Socket.hpp"
 #include "../common/PacketArena.hpp"
-#include "state/GameState.hpp"
+#include "../common/state/GameState.hpp"
 #include "graphics/SFML.hpp"
 #include "../common/CommandFactory.hpp"
 #include "command/ClientCommand.hpp"

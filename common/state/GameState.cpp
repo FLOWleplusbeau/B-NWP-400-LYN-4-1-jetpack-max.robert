@@ -12,9 +12,14 @@
 GameState::GameState() {}
 GameState::~GameState() {}
 
-void GameState::update(float deltaTime) {
+void GameState::update() {
+    auto currentTime = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<float> elapsedTime = currentTime - lastTime;
+    _dt = elapsedTime.count();
+    lastTime = currentTime;
+
     for (auto &player : _playerList) {
-        player.second->update(deltaTime);
+        player.second->update(_dt);
     }
 }
 
@@ -40,9 +45,13 @@ std::unordered_map<int, std::shared_ptr<PlayerState>> &GameState::getPlayerList(
 }
 
 void GameState::setCurrentPlayer(int id) {
-    _current_player_id = id;
+    _currentPlayerId = id;
 }
 
 int GameState::getCurrentPlayerId() const {
-    return _current_player_id;
+    return _currentPlayerId;
+}
+
+float GameState::getDeltaTime() const {
+    return _dt;
 }

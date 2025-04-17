@@ -14,7 +14,7 @@
 class ClientCommandMove : public ClientCommand, public CommandMove {
     public:
         ClientCommandMove(Packet &packet) : CommandMove(packet) {};
-        ClientCommandMove(int id, float x, float y) : CommandMove(x, y) {};
+        ClientCommandMove(int id, float x, float y) : CommandMove(id, x, y) {};
         void apply(GameState &g) override;
 };
 

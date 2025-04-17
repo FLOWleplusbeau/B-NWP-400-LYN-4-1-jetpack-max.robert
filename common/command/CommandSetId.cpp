@@ -15,7 +15,7 @@ CommandSetId::CommandSetId(int id) : _id(id) {}
 Packet CommandSetId::getPacket() const {
     Packet packet;
     packet.writeInt(static_cast<int>(PacketType::SET_ID));
-    packet.writeInt(sizeof(int) * 3);
+    packet.writeInt(sizeof(int) * 1);
     packet.writeInt(this->_id);
     return packet;
 }

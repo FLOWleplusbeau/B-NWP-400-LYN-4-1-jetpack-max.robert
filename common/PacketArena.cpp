@@ -35,6 +35,7 @@ std::vector<Packet> PacketArena::getValidPacket() {
         std::cout << "Packet ID: " << packetId << ", Packet Size: " << packetSize << std::endl;
         if (packetSize == 0)
             break;
+        packetSize += sizeof(int) * 2;
         if (this->buffer.size() < offset + packetSize)
             break;
         std::string packetData = this->buffer.substr(offset, packetSize + offset);
