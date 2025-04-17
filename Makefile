@@ -13,7 +13,7 @@ CLIENT_NAME		=	jetpack_client
 CLIENT_SRCS		=	client/main.cpp							\
 					client/Client.cpp						\
 					client/graphics/SFML.cpp				\
-					client/graphics/PlayerGraphic.cpp				\
+					client/graphics/PlayerGraphic.cpp		\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \

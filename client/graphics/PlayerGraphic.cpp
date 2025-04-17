@@ -10,11 +10,16 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <memory>
+#include <iostream>
 
 PlayerGraphic::PlayerGraphic()  {
-    sf::Vector2<float> size(30.0, 30.0);
-    _rect.setSize(size);
-    _rect.setFillColor(sf::Color::Green);
+    if (!_texture.loadFromFile(SPSHEET_PATH)) {
+        throw std::runtime_error("Failed to load player texture");
+    }
+    _sprite.setTexture(_texture);
+    _sprite.setTextureRect(sf::IntRect(0, 0, 32, 32));
+    _sprite.setScale(2.0f, 2.0f);
+    _sprite.setColor(sf::Color(255, 255, 255));
 };
 PlayerGraphic::~PlayerGraphic() {};
 
@@ -27,10 +32,11 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState)
     float x = pState->getPositionX();
     float y = pState->getPositionY();
     sf::Vector2<float> position(x, y);
-    _rect.setPosition(position);
+    std::cout << "Player position: " << position.x << ", " << position.y << std::endl;
+    _sprite.setPosition(position);
 }
 
 void PlayerGraphic::draw(sf::RenderWindow &window)
 {
-    window.draw(_rect);
+    window.draw(_sprite);
 }

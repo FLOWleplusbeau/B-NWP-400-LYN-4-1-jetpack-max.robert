@@ -23,7 +23,8 @@ class PlayerGraphic {
         void update(std::shared_ptr<PlayerState>);
         void draw(sf::RenderWindow  &window);
     private:
-        sf::RectangleShape _rect;
+        sf::Texture _texture;
+        sf::Sprite _sprite;
 };
 
 #endif /* !GRAPHICS_PLAYER_HPP_ */
