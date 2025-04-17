@@ -27,7 +27,7 @@ class SFML {
         void createPlayer(std::shared_ptr<PlayerState> playerState);
     private:
         sf::RenderWindow                _window;
-        std::unordered_map<int, PlayerGraphic> _players;
+        std::unordered_map<int, std::unique_ptr<PlayerGraphic>> _players;
         sf::Texture                     _backgroundTexture;
         sf::Sprite                      _backgroundSprite;
         int                             _backgroundOffset;

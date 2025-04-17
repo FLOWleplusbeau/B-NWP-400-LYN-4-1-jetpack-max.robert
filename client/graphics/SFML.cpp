@@ -56,7 +56,6 @@ void SFML::processEvents(GameState &state, float deltaTime) {
     if (playerState) {
         _backgroundOffset += 2;
         if (_players.find(playerState->getId()) != _players.end()) {
-            PlayerGraphic &player = _players[playerState->getId()];
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
                 sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
                 playerState->addSpeed(JUMPFORCE, deltaTime);
@@ -74,7 +73,7 @@ void SFML::update(GameState &state) {
         if (_players.find(id) == _players.end()) {
             createPlayer(playerState);
         }
-        _players[id].update(playerState);
+        _players[id]->update(playerState);
     }
     for (auto it = _players.begin(); it != _players.end();) {
         if (state.getPlayer(it->first) == nullptr) {
@@ -86,8 +85,7 @@ void SFML::update(GameState &state) {
 }
 
 void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
-    PlayerGraphic player;
-    _players[playerState->getId()] = player;
+    _players[playerState->getId()] = std::make_unique<PlayerGraphic>();
 }
 
 void SFML::render() {
@@ -101,7 +99,7 @@ void SFML::render() {
     secondBackground.setScale(_backgroundSprite.getScale());
     _window.draw(secondBackground);
     for (auto &playerPair : _players) {
-        playerPair.second.draw(_window);
+        playerPair.second->draw(_window);
     }
     _window.display();
 }
