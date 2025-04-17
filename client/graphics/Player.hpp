@@ -7,7 +7,7 @@
 
 #ifndef GRAPHICS_PLAYER_HPP_
     #define GRAPHICS_PLAYER_HPP_
-    #include "fix_char_traits.hpp" 
+    #include "fix_char_traits.hpp"
     #include <SFML/Graphics.hpp>
     #include <string>
     #define SPSHEET_PATH "client/assets/player_sprite_sheet.png"
@@ -36,12 +36,10 @@ class Player {
         Animation getDirection() const;
         sf::FloatRect getBounds() const;
         void draw(sf::RenderWindow& window);
-
     private:
         void updateAnimation(float deltaTime);
         void updateSprite();
         void applyGravity(float deltaTime);
-
     private:
         int         _id;
         Animation   _playerDirection;
@@ -61,8 +59,8 @@ class Player {
         // Physics
         sf::Vector2f _velocity;
         sf::Vector2f _position;
-        float       _gravity;
-        float       _jetpackForce;
+        float        _gravity;
+        float        _jetpackForce;
         // Sprite sheet data
         int         _spriteWidth;
         int         _spriteHeight;

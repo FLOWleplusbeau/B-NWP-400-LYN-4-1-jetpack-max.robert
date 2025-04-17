@@ -17,7 +17,7 @@ Player::Player(int id) :
     _animationTimer(0),
     _currentFrame(0),
     _frameCount(4),
-    _frameDuration(0.025f),
+    _frameDuration(0.1f),
     _effectTimer(0),
     _effectDuration(0),
     _gravity(400.0f),
@@ -33,17 +33,21 @@ Player::~Player() = default;
 
 void Player::init()
 {
-    if (!_playerTexture.loadFromFile(SPSHEET_PATH)) {
-        std::cerr << "Failed to load player spritesheet from: " << SPSHEET_PATH << std::endl;
-        return;
+    if (!_playerTexture.loadFromFile("client/assets/player_sprite_sheet.png")) {
+        std::cerr << "Failed with relative path" << std::endl;
     }
+    sf::Vector2u texSize = _playerTexture.getSize();
+    std::cout << "Texture dimensions: " << texSize.x << "x" << texSize.y << std::endl;
+    _spriteWidth = texSize.x / 4;
+    _spriteHeight = texSize.y / 5;
+    _frameCount = 4;
+    std::cout << "Sprite dimensions: " << _spriteWidth << "x" << _spriteHeight << std::endl;
     _playerSprite.setTexture(_playerTexture);
     _playerSprite.setTextureRect(sf::IntRect(0, 0, _spriteWidth, _spriteHeight));
     _playerSprite.setOrigin(_spriteWidth / 2.0f, _spriteHeight / 2.0f);
     _initialized = true;
-    float scaleFactor = 0.5f;
+    float scaleFactor = 0.3f;
     _playerSprite.setScale(scaleFactor, scaleFactor);
-    setDirection(WALK_LEFT);
 }
 
 void Player::update(float deltaTime)
@@ -95,19 +99,30 @@ void Player::updateAnimation(float deltaTime)
 
 void Player::updateSprite()
 {
+    if (!_initialized) return;
+    sf::Vector2u texSize = _playerTexture.getSize();
+    if (texSize.x == 0 || texSize.y == 0) return;
     int rowIndex = 0;
-
     switch (_playerDirection) {
         case WALK_LEFT:         rowIndex = 0; break;
         case JETPACK:           rowIndex = 1; break;
         case IDLE:              rowIndex = 2; break;
         case ELECTIC_SHOCK:     rowIndex = 3; break;
         case ON_FIRE:           rowIndex = 4; break;
+        default:                rowIndex = 0; break;
     }
-    _playerSprite.setTextureRect(sf::IntRect(_currentFrame * _spriteWidth,
-        rowIndex * _spriteHeight, _spriteWidth, _spriteHeight));
+    if (rowIndex >= 5) rowIndex = 0;
+    if (_currentFrame >= _frameCount) _currentFrame = 0;
+    int x = _currentFrame * _spriteWidth;
+    int y = rowIndex * _spriteHeight;
+    if (x + _spriteWidth > static_cast<int>(texSize.x)) x = 0;
+    if (y + _spriteHeight > static_cast<int>(texSize.y)) y = 0;
+    if (_currentFrame == 0 && rowIndex == 0) {
+        std::cout << "Texture rect: x=" << x << ", y=" << y
+                  << ", w=" << _spriteWidth << ", h=" << _spriteHeight << std::endl;
+    }
+    _playerSprite.setTextureRect(sf::IntRect(x, y, _spriteWidth, _spriteHeight));
 }
-
 void Player::setPosition(float x, float y)
 {
     _position.y = y;
@@ -177,6 +192,7 @@ sf::FloatRect Player::getBounds() const
 
 void Player::draw(sf::RenderWindow& window)
 {
-    if (_initialized)
+    if (_initialized) {
         window.draw(_playerSprite);
+    }
 }
