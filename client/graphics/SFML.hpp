@@ -1,0 +1,37 @@
+/*
+** EPITECH PROJECT, 2025
+** bs
+** File description:
+** SFML.hpp
+*/
+
+#ifndef BS_SFML_HPP
+#define BS_SFML_HPP
+
+#include "../../common/state/GameState.hpp"
+#include "../../common/state/PlayerState.hpp"
+#include "Player.hpp"
+#include "fix_char_traits.hpp"
+#include <SFML/Graphics.hpp>
+#include <memory>
+#include <unordered_map>
+
+class SFML {
+    public:
+        SFML();
+        ~SFML();
+        void run(GameState &state);
+    private:
+        void processEvents(GameState &state, float deltaTime);
+        void update(GameState &state);
+        void render();
+        void createPlayer(std::shared_ptr<PlayerState> playerState);
+    private:
+        sf::RenderWindow                _window;
+        std::unordered_map<int, Player> _players;
+        sf::Texture                     _backgroundTexture;
+        sf::Sprite                      _backgroundSprite;
+        int                             _backgroundOffset;
+};
+
+#endif //BS_SFML_HPP
