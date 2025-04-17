@@ -8,8 +8,8 @@
 #ifndef PLAYER_HPP_
     #define PLAYER_HPP_
 
-#define GRAVITY 10
-#define JUMPFORCE -2
+#define GRAVITY 20
+#define JUMPFORCE 100
 
 class PlayerState {
     public:

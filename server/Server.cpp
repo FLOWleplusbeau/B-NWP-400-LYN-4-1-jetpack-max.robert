@@ -61,13 +61,13 @@ void Server::removeClient(int index) {
 
     _clientsList[index]->disconnect();
     _clientsList[index].reset();
-    std::cout << "Client removed at index " << index << std::endl;
 
     for (int i = index + 1; i < _nbClients; ++i) {
         _fds[i] = _fds[i + 1];
     }
     _fds[_nbClients].fd = -1;
     _nbClients--;
+    std::cout << "Client removed at index " << index << std::endl;
 }
 
 int Server::getServerSocket() const {
@@ -82,21 +82,34 @@ void Server::broadcastMessage(const std::string &message) {
     }
 }
 
+void Server::broadcastMessageExlude(const std::string &message, int exclude) {
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (_clientsList[i] && i != exclude) {
+            _clientsList[i]->sendMessage(message);
+        }
+    }
+}
+
 void Server::serverLoop() {
     int left = 0;
     auto start = std::chrono::high_resolution_clock::now();
 
     while (1) {
+        // this->_gameState.update();
         this->handleConnections();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 5.0) {
+        if (elapsed.count() > 0.01) {
             start = now;
-            ServerCommandMove moveCommand(0, left ? 500 : 100, 300);
-            Packet packet = moveCommand.getPacket();
-            this->broadcastMessage(packet.getStringData());
-            left = 1 - left;
-            packet.printBytes();
+            std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+            for (const auto &[player, playerState] : playerList) {
+                if (_clientsList.at(player)) {
+                    ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
+                    Packet packet = moveCommand.getPacket();
+                    this->broadcastMessageExlude(packet.getStringData(), player);
+                    packet.printBytes();
+                }
+            }
         }
     }
 }
@@ -138,10 +151,23 @@ void Server::handleNewConnection() {
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
     connectPacket.printBytes();
 
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (i == client_index) {
+            continue;
+        }
+        if (_clientsList[i]) {
+            ServerCommandConnectPlayer connectPlayerCommand(i);
+            Packet packet = connectPlayerCommand.getPacket();
+            _clientsList[client_index]->sendMessage(packet.getStringData());
+            packet.printBytes();
+        }
+    }
     ServerCommandConnectPlayer connectPlayerCommand(client_index);
     Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());
     packet.printBytes();
+
+    this->_gameState.addPlayer(client_index);
 }
 
 void Server::handleClientMessage(int i) {
@@ -150,14 +176,26 @@ void Server::handleClientMessage(int i) {
     }
 
     char buffer[1024] = {0};
-    ssize_t bytes = recv(this->_fds[i + 1].fd, buffer, sizeof(buffer), 0);
+    ssize_t bytes = read(this->_fds[i + 1].fd, buffer, sizeof(buffer));
 
     if (bytes <= 0) {
         std::cout << "Client " << i << " disconnected." << std::endl;
         removeClient(i);
-    } else {
-        std::cout << "Message from client " << i << ": " << buffer << std::endl;
+        _gameState.removePlayer(i);
+        return;
     }
+
+    Packet packet(buffer, bytes);
+    std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
+    if (command) {
+        command->apply(*this);
+    } else {
+        std::cerr << "Error: Unknown command type." << std::endl;
+    }
+}
+
+GameState &Server::getGameState() {
+    return this->_gameState;
 }
 
 Server::~Server() {}

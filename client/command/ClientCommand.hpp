@@ -8,7 +8,7 @@
 #ifndef CLIENTCOMMAND_HPP_
     #define CLIENTCOMMAND_HPP_
 
-#include "../state/GameState.hpp"
+#include "../../common/state/GameState.hpp"
 
 
 class ClientCommand {

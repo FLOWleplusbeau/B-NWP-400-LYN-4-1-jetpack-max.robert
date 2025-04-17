@@ -9,7 +9,7 @@
 
 
 void ClientCommandMove::apply(GameState &g) {
-    std::shared_ptr<PlayerState> player = g.getPlayer(g.getCurrentPlayerId());
+    std::shared_ptr<PlayerState> player = g.getPlayer(this->_id);
     if (player) {
         player->setPosition(this->_x, this->_y);
     }

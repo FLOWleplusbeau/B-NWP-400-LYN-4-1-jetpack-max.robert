@@ -16,6 +16,8 @@
     #include "../common/Socket.hpp"
     #include "ClientHandler.hpp"
     #include "../common/CommandFactory.hpp"
+    #include "../common/PacketArena.hpp"
+    #include "../common/state/GameState.hpp"
 
     #define MAX_CLIENT 5
 
@@ -30,6 +32,8 @@ class Server {
         void serverLoop();
         int getServerSocket() const;
         void broadcastMessage(const std::string &message);
+        void broadcastMessageExlude(const std::string &message, int exclude);
+        GameState &getGameState();
     private:
         Socket _socket;
         int _index;
@@ -41,6 +45,8 @@ class Server {
         void handleNewConnection();
         void handleClientMessage(int i);
         CommandFactory<ServerCommand> _commandFactory;
+        PacketArena _packetArena;
+        GameState _gameState;
 };
 
 #endif //BS_SERVER_HPP

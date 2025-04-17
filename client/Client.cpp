@@ -40,15 +40,6 @@ int Client::connectServer(const std::string &address, int port)
 
     try {
         this->_socket.connectAddress(address, port);
-        // std::string message = this->_socket.receive();
-        // Packet packet(message.c_str(), message.size());
-        // std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
-        // // std::unique_ptr<SetIdCommand> setIdCommand;
-        // if (command) {
-        //     command->apply(this->_gameState);
-        // } else {
-        //     std::cerr << "Unknown command type." << std::endl;
-        // }
     } catch (const std::exception &e) {
         std::cerr << "Error: " << e.what() << std::endl;
         return -1;
@@ -71,7 +62,16 @@ int Client::run()
 
 int Client::runConnection()
 {
+    std::chrono::milliseconds interval(50);
     while (1) {
+        // std::this_thread::sleep_for(interval);
+        std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
+        if (currentPlayer) {
+            ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
+            std::cout << "Current Player: " << currentPlayer->getId() << "Pos: " << currentPlayer->getPositionX() << " " << currentPlayer->getPositionY() << std::endl;
+            Packet packet = moveCommand.getPacket();
+            this->_socket.sendMessage(packet.getStringData());
+        }
         std::string message = this->_socket.receive();
         if (message.empty()) {
             std::cerr << "Server closed the connection." << std::endl;
@@ -89,14 +89,6 @@ int Client::runConnection()
             }
             packet.printBytes();
         }
-        // Packet packet(message);
-        // std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
-        // if (command) {
-        //     command->apply(this->_gameState);
-        // } else {
-        //     std::cerr << "Unknown command type." << std::endl;
-        // }
-        // packet.printBytes();
     }
     return 0;
 }

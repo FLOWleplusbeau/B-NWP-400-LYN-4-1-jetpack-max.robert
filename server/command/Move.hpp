@@ -14,7 +14,7 @@
 class ServerCommandMove : public ServerCommand, public CommandMove {
     public:
         ServerCommandMove(Packet &packet) : CommandMove(packet) {};
-        ServerCommandMove(int id, float x, float y) : CommandMove(x, y) {};
+        ServerCommandMove(int id, float x, float y) : CommandMove(id, x, y) {};
         void apply(Server &s) override;
 };
 
