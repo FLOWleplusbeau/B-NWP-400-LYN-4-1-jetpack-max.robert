@@ -67,8 +67,6 @@ void SFML::processEvents(GameState &state, float deltaTime) {
 }
 
 void SFML::update(GameState &state) {
-    sf::Vector2u textureSize = _backgroundTexture.getSize();
-    _backgroundOffset = _backgroundOffset % textureSize.x;
     for (auto &playerPair : state.getPlayerList()) {
         int id = playerPair.first;
         std::shared_ptr<PlayerState> playerState = playerPair.second;
@@ -89,23 +87,70 @@ void SFML::update(GameState &state) {
         std::cerr << "Current player not found." << std::endl;
         return;
     }
+    const float TILE_SIZE = 67.0f;
     std::vector<Tile> map = currentPlayer.lock()->getMap();
     _mapSprites.clear();
-    for (const auto &tile : map) {
-        if (tile.getType() == COIN) {
-            sf::RectangleShape sprite;
-            sprite.setPosition(tile.getX() * 32, tile.getY() * 32);
-            sprite.setSize(sf::Vector2f(32, 32));
-            sprite.setFillColor(sf::Color::Yellow);
-            _mapSprites.push_back(sprite);
-        } else if (tile.getType() == ELECTRIC_TRAP) {
-            sf::RectangleShape sprite;
-            sprite.setPosition(tile.getX() * 32, tile.getY() * 32);
-            sprite.setSize(sf::Vector2f(32, 32));
-            sprite.setFillColor(sf::Color::Red);
-            _mapSprites.push_back(sprite);
+    _trapInfos.clear();
+    std::vector<bool> processed(map.size(), false);
+    for (size_t i = 0; i < map.size(); ++i) {
+        if (processed[i] || map[i].getType() != ELECTRIC_TRAP)
+            continue;
+        int horizontalLength = 1;
+        for (size_t j = i + 1; j < map.size(); ++j) {
+            if (map[j].getType() == ELECTRIC_TRAP && 
+                map[j].getY() == map[i].getY() && 
+                map[j].getX() == map[i].getX() + horizontalLength) {
+                processed[j] = true;
+                horizontalLength++;
+            } else {
+                break;
+            }
         }
+        int verticalLength = 1;
+        for (size_t j = i + 1; j < map.size(); ++j) {
+            if (map[j].getType() == ELECTRIC_TRAP && 
+                map[j].getX() == map[i].getX() && 
+                map[j].getY() == map[i].getY() + verticalLength) {
+                processed[j] = true;
+                verticalLength++;
+            } else {
+                break;
+            }
+        }
+        TrapInfo trap;
+        if (horizontalLength > verticalLength) {
+            trap.orientation = HORIZONTAL;
+            trap.length = horizontalLength;
+            trap.x = map[i].getX() * TILE_SIZE - _backgroundOffset + (trap.length * TILE_SIZE) / 2.0f;
+            trap.y = map[i].getY() * TILE_SIZE + TILE_SIZE / 2.0f;
+        } else {
+            trap.orientation = VERTICAL;
+            trap.length = verticalLength;
+            trap.x = map[i].getX() * TILE_SIZE - _backgroundOffset + TILE_SIZE / 2.0f;
+            trap.y = map[i].getY() * TILE_SIZE + (trap.length * TILE_SIZE) / 2.0f;
+        }
+        float posX = trap.x - (trap.length * TILE_SIZE) / 2.0f;
+        if (posX + trap.length * TILE_SIZE >= 0 && posX <= 800) {
+            _trapInfos.push_back(trap);
+        }
+        processed[i] = true;
     }
+    for (const auto &tile : map) {
+        if (tile.getType() != COIN)
+            continue;
+        float posX = tile.getX() * TILE_SIZE - _backgroundOffset;
+        float posY = tile.getY() * TILE_SIZE;
+        if (posX + TILE_SIZE < 0 || posX > 800) {
+            continue;
+        }
+        sf::RectangleShape sprite;
+        sprite.setPosition(posX + TILE_SIZE/2, posY + TILE_SIZE/2);
+        sprite.setSize(sf::Vector2f(TILE_SIZE, TILE_SIZE));
+        sprite.setFillColor(sf::Color::Transparent);
+        _mapSprites.push_back(sprite);
+    }
+    _coinGraphic.update(state.getDeltaTime());
+    _trapGraphic.update(state.getDeltaTime());
 }
 
 void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
@@ -114,19 +159,22 @@ void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
 
 void SFML::render() {
     _window.clear(sf::Color::Black);
-    sf::Vector2u textureSize = _backgroundTexture.getSize();
-    _backgroundSprite.setPosition(-_backgroundOffset, 0);
+    int offsetX = _backgroundOffset % _backgroundTexture.getSize().x;
+    _backgroundSprite.setPosition(-offsetX, 0);
     _window.draw(_backgroundSprite);
     sf::Sprite secondBackground(_backgroundTexture);
     secondBackground.setTextureRect(_backgroundSprite.getTextureRect());
-    secondBackground.setPosition(textureSize.x - _backgroundOffset, 0);
+    secondBackground.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
     secondBackground.setScale(_backgroundSprite.getScale());
     _window.draw(secondBackground);
+    for (const auto &sprite : _mapSprites) {
+        _coinGraphic.draw(_window, sprite.getPosition().x, sprite.getPosition().y);
+    }
+    for (const auto &trap : _trapInfos) {
+        _trapGraphic.draw(_window, trap.x, trap.y, trap.orientation, trap.length);
+    }
     for (auto &playerPair : _players) {
         playerPair.second->draw(_window);
-    }
-    for (const auto &sprite : _mapSprites) {
-        _window.draw(sprite);
     }
     _window.display();
 }

@@ -12,6 +12,8 @@
 #include "../../common/state/PlayerState.hpp"
 #include "PlayerGraphic.hpp"
 #include <SFML/Graphics.hpp>
+#include "CoinGraphic.hpp"
+#include "TrapGraphic.hpp"
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <memory>
 #include <unordered_map>
@@ -32,7 +34,16 @@ class SFML {
         sf::Texture                     _backgroundTexture;
         sf::Sprite                      _backgroundSprite;
         int                             _backgroundOffset;
-        std::vector<sf::RectangleShape>         _mapSprites;
+        std::vector<sf::RectangleShape> _mapSprites;
+        CoinGraphic                     _coinGraphic;
+        TrapGraphic                     _trapGraphic;
+        struct TrapInfo {
+            float x;
+            float y;
+            int length;
+            TrapOrientation orientation;
+        };
+        std::vector<TrapInfo> _trapInfos;
 };
 
 #endif //BS_SFML_HPP
