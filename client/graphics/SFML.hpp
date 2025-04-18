@@ -12,6 +12,7 @@
 #include "../../common/state/PlayerState.hpp"
 #include "PlayerGraphic.hpp"
 #include <SFML/Graphics.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <memory>
 #include <unordered_map>
 
@@ -31,6 +32,7 @@ class SFML {
         sf::Texture                     _backgroundTexture;
         sf::Sprite                      _backgroundSprite;
         int                             _backgroundOffset;
+        std::vector<sf::RectangleShape>         _mapSprites;
 };
 
 #endif //BS_SFML_HPP

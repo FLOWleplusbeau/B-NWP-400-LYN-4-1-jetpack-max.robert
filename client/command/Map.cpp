@@ -26,7 +26,7 @@ void ClientCommandMap::apply(GameState &g) {
             int index = y * width + x;
             char type = mapContent[index];
             if (type == COIN || type == ELECTRIC_TRAP) {
-                map.emplace_back(type, y, x);
+                map.emplace_back(type, x, y);
             }
         }
     }

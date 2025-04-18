@@ -8,8 +8,10 @@
 #include "SFML.hpp"
 #include "../../common/state/GameState.hpp"
 #include "../../common/state/PlayerState.hpp"
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <memory>
 #include <iostream>
+#include <vector>
 
 SFML::SFML() {
     _window.create(sf::VideoMode(800, 600), "Jetpack");
@@ -82,6 +84,28 @@ void SFML::update(GameState &state) {
             ++it;
         }
     }
+    std::weak_ptr<PlayerState> currentPlayer = state.getPlayer(state.getCurrentPlayerId());
+    if (currentPlayer.expired()) {
+        std::cerr << "Current player not found." << std::endl;
+        return;
+    }
+    std::vector<Tile> map = currentPlayer.lock()->getMap();
+    _mapSprites.clear();
+    for (const auto &tile : map) {
+        if (tile.getType() == COIN) {
+            sf::RectangleShape sprite;
+            sprite.setPosition(tile.getX() * 32, tile.getY() * 32);
+            sprite.setSize(sf::Vector2f(32, 32));
+            sprite.setFillColor(sf::Color::Yellow);
+            _mapSprites.push_back(sprite);
+        } else if (tile.getType() == ELECTRIC_TRAP) {
+            sf::RectangleShape sprite;
+            sprite.setPosition(tile.getX() * 32, tile.getY() * 32);
+            sprite.setSize(sf::Vector2f(32, 32));
+            sprite.setFillColor(sf::Color::Red);
+            _mapSprites.push_back(sprite);
+        }
+    }
 }
 
 void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
@@ -100,6 +124,9 @@ void SFML::render() {
     _window.draw(secondBackground);
     for (auto &playerPair : _players) {
         playerPair.second->draw(_window);
+    }
+    for (const auto &sprite : _mapSprites) {
+        _window.draw(sprite);
     }
     _window.display();
 }

@@ -48,6 +48,10 @@ void PlayerState::setMap(const std::vector<Tile> &map) {
     _map = map;
 }
 
+const std::vector<Tile> &PlayerState::getMap() const {
+    return _map;
+}
+
 int PlayerState::getPositionX() const {
     return _x;
 }
