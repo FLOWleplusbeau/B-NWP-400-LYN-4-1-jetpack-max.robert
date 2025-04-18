@@ -35,6 +35,7 @@ SERVER_NAME 	=	jetpack_server
 SERVER_SRCS		=	server/main.cpp							\
 					server/Server.cpp						\
 					server/ClientHandler.cpp				\
+					server/Tile.cpp							\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \

@@ -15,6 +15,7 @@
 #include "command/SetId.hpp"
 #include <chrono>
 #include <iostream>
+#include <fstream>
 
 Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug) {
     this->_socket.bindPort(port);
@@ -32,6 +33,40 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
+    loadMap(_mapPath);
+    printMap();
+}
+
+Server::~Server() {}
+
+void Server::loadMap(const std::string &mapPath) {
+    std::ifstream mapFile(mapPath);
+    if (!mapFile.is_open()) {
+        throw std::runtime_error("Failed to load map");
+        return;
+    }
+    std::string line;
+    for (size_t i = 0; std::getline(mapFile, line); i++) {
+        for (size_t j = 0; j < line.size(); ++j) {
+            switch (line[j]) {
+                case COIN:
+                    _map.emplace_back(line[j], i, j);
+                    break;
+                case ELECTRIC_TRAP:
+                    _map.emplace_back(line[j], i, j);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+    mapFile.close();
+}
+
+void Server::printMap() {
+    for (const auto &tile : _map) {
+        std::cout << "Tile: " << tile.getType() << " at (" << tile.getX() << ", " << tile.getY() << ")" << std::endl;
+    }
 }
 
 int Server::addClient(int clientFd) {
@@ -198,4 +233,3 @@ GameState &Server::getGameState() {
     return this->_gameState;
 }
 
-Server::~Server() {}
