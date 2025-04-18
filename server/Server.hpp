@@ -25,7 +25,7 @@ class ServerCommand;
 
 class Server {
     public:
-        Server(int port, std::string map);
+        Server(int port, std::string map, bool debug);
         ~Server();
         int addClient(int clientFd);
         void removeClient(int index);
@@ -48,6 +48,8 @@ class Server {
         CommandFactory<ServerCommand>                           _commandFactory;
         PacketArena                                             _packetArena;
         GameState                                               _gameState;
+        std::string                                             _mapPath;
+        bool                                                    _debug;
 };
 
 #endif //BS_SERVER_HPP

@@ -19,7 +19,7 @@
 #include "command/ConnectPlayer.hpp"
 
 
-Client::Client(const std::string &address, int port)
+Client::Client(const std::string &address, int port, bool debug)
 {
     _commandFactory.registerCommand(PacketType::MOVE,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });

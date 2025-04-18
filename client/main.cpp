@@ -48,7 +48,7 @@ int main(int ac, char **av)
         return 84;
     }
     try {
-        Client client(address, port);
+        Client client(address, port, debugMode);
         if (debugMode)
             std::cout << "Starting client in debug mode, connecting to " << address << ":" << port << std::endl;
         if (client.run() == -1)

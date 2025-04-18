@@ -16,7 +16,7 @@
 #include <chrono>
 #include <iostream>
 
-Server::Server(int port, std::string map) {
+Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug) {
     this->_socket.bindPort(port);
     this->_socket.startListening(MAX_CLIENT);
     this->_fds[0].fd = this->_socket.getSocketFd();
