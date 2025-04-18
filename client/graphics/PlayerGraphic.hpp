@@ -21,7 +21,7 @@ class PlayerGraphic {
         PlayerGraphic();
         ~PlayerGraphic();
         void update(std::shared_ptr<PlayerState>);
-        void draw(sf::RenderWindow  &window);
+        void draw(sf::RenderWindow &window);
     private:
         sf::Texture _texture;
         sf::Sprite _sprite;
