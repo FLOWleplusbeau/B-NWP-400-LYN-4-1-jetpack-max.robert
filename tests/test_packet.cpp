@@ -38,6 +38,15 @@ Test(Packet, packet_write_read_string)
     cr_assert_eq(p.readString(), "Hello World !");
 }
 
+Test(Packet, packet_write_read_float)
+{
+    Packet p;
+    p.writeFloat(666.666);
+    float value = p.readFloat();
+    bool isEqual = (std::abs(value - 666.666) < 0.0001);
+    cr_assert(isEqual);
+}
+
 Test(Packet, packet_from_string)
 {
     std::string str = "cb";

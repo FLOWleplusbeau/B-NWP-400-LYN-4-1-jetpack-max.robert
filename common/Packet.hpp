@@ -26,8 +26,10 @@ class Packet {
         ~Packet();
         Packet &writeInt(int value);
         Packet &writeString(const std::string &str);
+        Packet &writeFloat(float value);
         int readInt();
         std::string readString();
+        float readFloat();
         std::string getStringData() const;
         const char *getData() const;
         size_t getSize() const;

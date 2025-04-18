@@ -29,6 +29,13 @@ Packet &Packet::writeString(const std::string   &str) {
     return *this;
 }
 
+Packet &Packet::writeFloat(float value) {
+    char data[sizeof(float)];
+    std::memcpy(data, &value, sizeof(float));
+    this->buffer.insert(this->buffer.end(), data, data + sizeof(float));
+    return *this;
+}
+
 std::string Packet::getStringData() const {
     return std::string(this->buffer.data(), this->buffer.size());
 }
@@ -55,6 +62,14 @@ std::string Packet::readString() {
     std::string str(this->buffer.data() + readOffset, len);
     readOffset += len;
     return str;
+}
+
+float Packet::readFloat() {
+    float value;
+
+    std::memcpy(&value, this->buffer.data() + readOffset, sizeof(float));
+    this->readOffset += sizeof(float);
+    return value;
 }
 
 void Packet::printBytes() {
