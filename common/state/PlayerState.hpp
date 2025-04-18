@@ -37,6 +37,7 @@ class PlayerState {
         int getHeight() const;
         int getSpeed() const;
         void move(int dx, int dy);
+        void setMap(const std::vector<Tile> &map);
     private:
         int _id;
         int _x;

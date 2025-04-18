@@ -10,7 +10,6 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <memory>
-#include <iostream>
 
 PlayerGraphic::PlayerGraphic() {
     if (!_texture.loadFromFile(SPSHEET_PATH)) {

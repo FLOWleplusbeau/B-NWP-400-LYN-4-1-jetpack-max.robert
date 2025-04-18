@@ -8,6 +8,9 @@
 #ifndef TILE_HPP_
     #define TILE_HPP_
 
+    #define COIN 'c'
+    #define ELECTRIC_TRAP 'e'
+
 class Tile {
     public:
         Tile(char type, int x, int y);

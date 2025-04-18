@@ -20,8 +20,6 @@
     #include "../common/state/GameState.hpp"
     #include "../common/Tile.hpp"
     #define MAX_CLIENT 5
-    #define COIN 'c'
-    #define ELECTRIC_TRAP 'e'
 
 class ServerCommand;
 

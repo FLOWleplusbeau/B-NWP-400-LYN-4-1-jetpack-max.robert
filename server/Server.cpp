@@ -63,7 +63,7 @@ void Server::loadMap(const std::string &mapPath) {
                     break;
             }
         }
-        _mapWidth = line.size() + 1;
+        _mapWidth = line.size();
         _mapHeight++;
         _mapBuffer += line;
     }
