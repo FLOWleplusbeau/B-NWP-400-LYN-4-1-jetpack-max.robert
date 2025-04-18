@@ -9,6 +9,7 @@
     #define COMMANDFACTORY_HPP_
 
 #include "Packet.hpp"
+#include <iostream>
 #include <memory>
 #include <unordered_map>
 #include <functional>

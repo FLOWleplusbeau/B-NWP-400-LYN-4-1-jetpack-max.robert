@@ -6,6 +6,7 @@
 */
 
 #include "PacketArena.hpp"
+#include "Packet.hpp"
 #include <string>
 #include <iostream>
 
@@ -24,24 +25,24 @@ std::vector<Packet> PacketArena::getValidPacket() {
     size_t offset = 0;
 
     std::cout << "Buffer size: " << this->buffer.size() << std::endl;
-    while (offset < this->buffer.size()) {
-        if (this->buffer.size() < offset + sizeof(int) * 2) {
-            break;
-        }
-        Packet packet(this->buffer);
+    while (offset + sizeof(int) * 2 <= this->buffer.size()) {
+        Packet packet(this->buffer.substr(offset));
         int packetId = packet.readInt();
         int packetSize = packet.readInt();
 
         std::cout << "Packet ID: " << packetId << ", Packet Size: " << packetSize << std::endl;
-        if (packetSize == 0 || packetId < 0 || packetId >= 5) {
+        if (packetSize <= 0 || packetId < 0 || packetId >= static_cast<int>(PacketType::MAX)) {
+            std::cerr << "Invalid packet detected. Skipping remaining buffer." << std::endl;
             break;
         }
-        packetSize += sizeof(int) * 2;
-        if (this->buffer.size() < offset + packetSize)
+        size_t totalPacketSize = sizeof(int) * 2 + packetSize;
+        if (offset + totalPacketSize > this->buffer.size()) {
+            std::cerr << "Incomplete packet detected. Waiting for more data." << std::endl;
             break;
-        std::string packetData = this->buffer.substr(offset, packetSize + offset);
+        }
+        std::string packetData = this->buffer.substr(offset, totalPacketSize);
         packets.push_back(Packet(packetData));
-        offset += packetSize;
+        offset += totalPacketSize;
     }
     this->buffer.erase(0, offset);
     return packets;
