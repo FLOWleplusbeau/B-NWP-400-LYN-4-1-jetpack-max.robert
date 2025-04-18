@@ -13,6 +13,7 @@
 #include "command/Move.hpp"
 #include "command/ServerCommand.hpp"
 #include "command/SetId.hpp"
+#include "../common/command/CommandMap.hpp"
 #include <chrono>
 #include <iostream>
 #include <fstream>
@@ -46,6 +47,9 @@ void Server::loadMap(const std::string &mapPath) {
         return;
     }
     std::string line;
+    _mapWidth = 0;
+    _mapHeight = 0;
+    _mapBuffer.clear();
     for (size_t i = 0; std::getline(mapFile, line); i++) {
         for (size_t j = 0; j < line.size(); ++j) {
             switch (line[j]) {
@@ -59,6 +63,9 @@ void Server::loadMap(const std::string &mapPath) {
                     break;
             }
         }
+        _mapWidth = line.size() + 1;
+        _mapHeight++;
+        _mapBuffer += line;
     }
     mapFile.close();
 }
@@ -67,6 +74,8 @@ void Server::printMap() {
     for (const auto &tile : _map) {
         std::cout << "Tile: " << tile.getType() << " at (" << tile.getX() << ", " << tile.getY() << ")" << std::endl;
     }
+    std::cout << _mapHeight << " " << _mapWidth << std::endl;
+    std::cout << _mapBuffer << std::endl;
 }
 
 int Server::addClient(int clientFd) {
@@ -184,7 +193,6 @@ void Server::handleNewConnection() {
     ServerCommandSetId setIdCommand(client_index);
     Packet connectPacket = setIdCommand.getPacket();
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
-    connectPacket.printBytes();
 
     for (int i = 0; i < MAX_CLIENT; ++i) {
         if (i == client_index) {
@@ -194,15 +202,17 @@ void Server::handleNewConnection() {
             ServerCommandConnectPlayer connectPlayerCommand(i);
             Packet packet = connectPlayerCommand.getPacket();
             _clientsList[client_index]->sendMessage(packet.getStringData());
-            packet.printBytes();
         }
     }
     ServerCommandConnectPlayer connectPlayerCommand(client_index);
     Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());
-    packet.printBytes();
 
     this->_gameState.addPlayer(client_index);
+
+    CommandMap mapCommand(_mapWidth, _mapHeight, _mapBuffer);
+    Packet mapPacket = mapCommand.getPacket();
+    _clientsList[client_index]->sendMessage(mapPacket.getStringData());
 }
 
 void Server::handleClientMessage(int i) {

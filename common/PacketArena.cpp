@@ -33,8 +33,9 @@ std::vector<Packet> PacketArena::getValidPacket() {
         int packetSize = packet.readInt();
 
         std::cout << "Packet ID: " << packetId << ", Packet Size: " << packetSize << std::endl;
-        if (packetSize == 0)
+        if (packetSize == 0 || packetId < 0 || packetId >= 5) {
             break;
+        }
         packetSize += sizeof(int) * 2;
         if (this->buffer.size() < offset + packetSize)
             break;

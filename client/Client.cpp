@@ -14,6 +14,7 @@
 #include "../common/Packet.hpp"
 #include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
+#include "command/Map.hpp"
 #include "command/Move.hpp"
 #include "command/SetId.hpp"
 #include "command/ConnectPlayer.hpp"
@@ -27,6 +28,8 @@ Client::Client(const std::string &address, int port, bool debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::MAP,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMap>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -87,7 +90,8 @@ int Client::runConnection()
             } else {
                 std::cerr << "Unknown command type." << std::endl;
             }
-            packet.printBytes();
+            // if (_debug)
+            //     packet.printBytes();
         }
     }
     return 0;

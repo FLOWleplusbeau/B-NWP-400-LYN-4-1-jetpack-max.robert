@@ -6,7 +6,13 @@
 */
 
 #include "Map.hpp"
+#include <memory>
+#include <iostream>
 
 void ClientCommandMap::apply(GameState &g) {
-    return;
+    std::weak_ptr<PlayerState> player = g.getPlayer(g.getCurrentPlayerId());
+    int width = getWidth();
+    int height = getHeight();
+    std::string mapContent = getMapContent();
+    std::cout << "Map content: " << mapContent << std::endl;
 }

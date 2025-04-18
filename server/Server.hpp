@@ -12,13 +12,13 @@
     #include <poll.h>
     #include <netinet/in.h>
     #include <arpa/inet.h>
-#include <vector>
+    #include <vector>
     #include "../common/Socket.hpp"
     #include "ClientHandler.hpp"
     #include "../common/CommandFactory.hpp"
     #include "../common/PacketArena.hpp"
     #include "../common/state/GameState.hpp"
-#include "Tile.hpp"
+    #include "../common/Tile.hpp"
     #define MAX_CLIENT 5
     #define COIN 'c'
     #define ELECTRIC_TRAP 'e'
@@ -54,6 +54,9 @@ class Server {
         std::string                                             _mapPath;
         bool                                                    _debug;
         std::vector<Tile>                                       _map;
+        int                                                     _mapWidth;
+        int                                                     _mapHeight;
+        std::string                                             _mapBuffer;
 };
 
 #endif //BS_SERVER_HPP

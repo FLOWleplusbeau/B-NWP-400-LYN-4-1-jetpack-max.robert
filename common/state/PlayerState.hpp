@@ -8,6 +8,8 @@
 #ifndef PLAYER_HPP_
     #define PLAYER_HPP_
 
+#include <vector>
+#include "../Tile.hpp"
 #define GRAVITY 20
 #define JUMPFORCE 100
 
@@ -42,6 +44,7 @@ class PlayerState {
         int _width;
         int _height;
         float _speed;
+        std::vector<Tile> _map;
 };
 
 
