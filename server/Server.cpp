@@ -16,7 +16,7 @@
 #include <chrono>
 #include <iostream>
 
-Server::Server(int port) {
+Server::Server(int port, std::string map) {
     this->_socket.bindPort(port);
     this->_socket.startListening(MAX_CLIENT);
     this->_fds[0].fd = this->_socket.getSocketFd();

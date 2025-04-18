@@ -11,6 +11,15 @@
 #define GRAVITY 20
 #define JUMPFORCE 100
 
+enum Effect {
+    IDLE,
+    RUN,
+    FALL,
+    BLOCKED,
+    STUNED,
+    ON_FIRE
+};
+
 class PlayerState {
     public:
         PlayerState(int id, int x, int y);
