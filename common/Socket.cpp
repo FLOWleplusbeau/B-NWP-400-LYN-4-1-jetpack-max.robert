@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include <cstring>
 #include <sys/socket.h>
+#include <poll.h>
 
 Socket::Socket() {
     this->_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -101,4 +102,14 @@ void Socket::closeSocket() {
         close(this->_fd );
         this->_fd  = -1;
     }
+}
+
+bool Socket::isReadable(int timeout_ms) const {
+    struct pollfd pfd;
+    pfd.fd = this->_fd;        // your socket's file descriptor
+    pfd.events = POLLIN;
+    pfd.revents = 0;
+
+    int ret = poll(&pfd, 1, timeout_ms);
+    return ret > 0 && (pfd.revents & POLLIN);
 }

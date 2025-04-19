@@ -24,7 +24,6 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
     this->_fds[0].fd = this->_socket.getSocketFd();
     this->_fds[0].events = POLLIN;
     this->_nbClients = 0;
-    this->_index = 0;
     for (auto &client : _clientsList) {
         client = nullptr;
     }

@@ -41,7 +41,6 @@ class Server {
         void loadMap(const std::string &mapPath);
         void printMap();
         Socket                                                  _socket;
-        int                                                     _index;
         struct pollfd                                           _fds[MAX_CLIENT + 1];
         struct sockaddr_in                                      _addr;
         std::array<std::unique_ptr<ClientHandler>, MAX_CLIENT>  _clientsList;
