@@ -9,7 +9,8 @@
 #include <cstdio>
 
 PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
-    _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0) {}
+    _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0),
+    _state(IDLE) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
@@ -49,6 +50,10 @@ void PlayerState::setMap(const std::vector<Tile> &map) {
     _map = map;
 }
 
+void PlayerState::setState(State state) {
+    _state = state;
+}
+
 const std::vector<Tile> &PlayerState::getMap() const {
     return _map;
 }
@@ -71,6 +76,10 @@ int PlayerState::getWidth() const {
 
 int PlayerState::getHeight() const {
     return _height;
+}
+
+State PlayerState::getState() const {
+    return _state;
 }
 
 void PlayerState::move(int dx, int dy) {

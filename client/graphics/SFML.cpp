@@ -19,14 +19,15 @@ SFML::SFML() {
     if (!_backgroundTexture.loadFromFile("client/assets/background.png")) {
         std::cerr << "Failed to load background texture!" << std::endl;
     } else {
-        _backgroundSprite.setTexture(_backgroundTexture);
         sf::Vector2u textureSize = _backgroundTexture.getSize();
         sf::IntRect textureRect(0, 0, textureSize.x, textureSize.y);
-        _backgroundSprite.setTextureRect(textureRect);
-        if (textureSize.y != 600) {
-            float scaleFactor = 600.0f / textureSize.y;
-            _backgroundSprite.setScale(1.0f, scaleFactor);
-        }
+        float scaleFactor = 600.0f / textureSize.y;
+        _background1.setTexture(_backgroundTexture);
+        _background1.setTextureRect(textureRect);
+        _background1.setScale(1.0f, scaleFactor);
+        _background2.setTexture(_backgroundTexture);
+        _background2.setTextureRect(textureRect);
+        _background2.setScale(1.0f, scaleFactor);
     }
     _backgroundOffset = 0;
 }
@@ -56,7 +57,6 @@ void SFML::processEvents(GameState &state, float deltaTime) {
             continue;
     }
     if (playerState) {
-        _backgroundOffset += 2;
         if (_players.find(playerState->getId()) != _players.end()) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
                 sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
@@ -67,6 +67,14 @@ void SFML::processEvents(GameState &state, float deltaTime) {
 }
 
 void SFML::update(GameState &state) {
+    updatePlayers(state);
+    updateMap(state);
+    updateBackground(state);
+    _coinGraphic.update(state.getDeltaTime());
+    _trapGraphic.update(state.getDeltaTime());
+}
+
+void SFML::updatePlayers(GameState &state) {
     for (auto &playerPair : state.getPlayerList()) {
         int id = playerPair.first;
         std::shared_ptr<PlayerState> playerState = playerPair.second;
@@ -82,6 +90,13 @@ void SFML::update(GameState &state) {
             ++it;
         }
     }
+}
+
+void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
+    _players[playerState->getId()] = std::make_unique<PlayerGraphic>();
+}
+
+void SFML::updateMap(GameState &state) {
     std::weak_ptr<PlayerState> currentPlayer = state.getPlayer(state.getCurrentPlayerId());
     if (currentPlayer.expired()) {
         std::cerr << "Current player not found." << std::endl;
@@ -149,24 +164,19 @@ void SFML::update(GameState &state) {
         sprite.setFillColor(sf::Color::Transparent);
         _mapSprites.push_back(sprite);
     }
-    _coinGraphic.update(state.getDeltaTime());
-    _trapGraphic.update(state.getDeltaTime());
 }
 
-void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
-    _players[playerState->getId()] = std::make_unique<PlayerGraphic>();
+void SFML::updateBackground(GameState &state) {
+    _backgroundOffset += 2;
+    int offsetX = _backgroundOffset % _backgroundTexture.getSize().x;
+    _background1.setPosition(-offsetX, 0);
+    _background2.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
 }
 
 void SFML::render() {
     _window.clear(sf::Color::Black);
-    int offsetX = _backgroundOffset % _backgroundTexture.getSize().x;
-    _backgroundSprite.setPosition(-offsetX, 0);
-    _window.draw(_backgroundSprite);
-    sf::Sprite secondBackground(_backgroundTexture);
-    secondBackground.setTextureRect(_backgroundSprite.getTextureRect());
-    secondBackground.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
-    secondBackground.setScale(_backgroundSprite.getScale());
-    _window.draw(secondBackground);
+    _window.draw(_background1);
+    _window.draw(_background2);
     for (const auto &sprite : _mapSprites) {
         _coinGraphic.draw(_window, sprite.getPosition().x, sprite.getPosition().y);
     }

@@ -23,16 +23,19 @@ class SFML {
         SFML();
         ~SFML();
         void run(GameState &state);
-    private:
         void processEvents(GameState &state, float deltaTime);
         void update(GameState &state);
         void render();
-        void createPlayer(std::shared_ptr<PlayerState> playerState);
     private:
+        void createPlayer(std::shared_ptr<PlayerState> playerState);
+        void updatePlayers(GameState &state);
+        void updateMap(GameState &state);
+        void updateBackground(GameState &state);
         sf::RenderWindow                _window;
         std::unordered_map<int, std::unique_ptr<PlayerGraphic>> _players;
         sf::Texture                     _backgroundTexture;
-        sf::Sprite                      _backgroundSprite;
+        sf::Sprite                      _background1;
+        sf::Sprite                      _background2;
         int                             _backgroundOffset;
         std::vector<sf::RectangleShape> _mapSprites;
         CoinGraphic                     _coinGraphic;

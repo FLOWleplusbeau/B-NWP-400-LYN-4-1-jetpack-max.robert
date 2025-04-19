@@ -17,13 +17,12 @@
     #define P_HEIGHT 133
     #define P_SCALE 0.5f
 
-enum Effect {
+enum State {
     IDLE,
     RUN,
-    FALL,
-    BLOCKED,
+    JETPACK,
     STUNED,
-    ON_FIRE
+    DEAD,
 };
 
 class PlayerState {
@@ -34,15 +33,17 @@ class PlayerState {
         int getId() const;
         void setId(int id);
         void setPosition(int x, int y);
+        void setMap(const std::vector<Tile> &map);
+        void setState(State state);
         void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;
         int getWidth() const;
         int getHeight() const;
         int getSpeed() const;
-        void move(int dx, int dy);
-        void setMap(const std::vector<Tile> &map);
+        State getState() const;
         const std::vector<Tile> &getMap() const;
+        void move(int dx, int dy);
     private:
         int _id;
         int _x;
@@ -50,6 +51,7 @@ class PlayerState {
         int _width;
         int _height;
         float _speed;
+        State _state;
         std::vector<Tile> _map;
 };
 
