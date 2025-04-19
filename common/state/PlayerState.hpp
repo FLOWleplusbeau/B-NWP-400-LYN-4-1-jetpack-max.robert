@@ -10,8 +10,12 @@
 
 #include <vector>
 #include "../Tile.hpp"
-#define GRAVITY 20
-#define JUMPFORCE 100
+
+    #define GRAVITY 20
+    #define JUMPFORCE 100
+    #define P_WIDTH 134
+    #define P_HEIGHT 133
+    #define P_SCALE 0.5f
 
 enum Effect {
     IDLE,

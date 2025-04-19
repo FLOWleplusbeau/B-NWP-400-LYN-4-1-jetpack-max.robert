@@ -8,7 +8,8 @@
 #include "PlayerState.hpp"
 #include <cstdio>
 
-PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y), _height(40), _width(20), _speed(0) {}
+PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
+    _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {

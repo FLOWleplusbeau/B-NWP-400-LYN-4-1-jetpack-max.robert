@@ -8,6 +8,7 @@
 #include "CoinGraphic.hpp"
 #include <iostream>
 #include <algorithm>
+#include "../../common/Tile.hpp"
 
 CoinGraphic::CoinGraphic() : _currentFrame(0), _animationTime(0), _frameDuration(0.1f), _frameCount(6)
 {
@@ -20,7 +21,7 @@ CoinGraphic::CoinGraphic() : _currentFrame(0), _animationTime(0), _frameDuration
     _sprite.setTexture(_texture);
     _sprite.setTextureRect(sf::IntRect(0, 0, _frameWidth, texSize.y));
     _sprite.setOrigin(_frameWidth / 2.0f, texSize.y / 2.0f);
-    float scale = 67.0f / std::max(static_cast<unsigned int>(_frameWidth), texSize.y);
+    float scale = static_cast<float>(TILE_SIZE) / std::max(static_cast<unsigned int>(_frameWidth), texSize.y);
     _sprite.setScale(scale, scale);
 }
 

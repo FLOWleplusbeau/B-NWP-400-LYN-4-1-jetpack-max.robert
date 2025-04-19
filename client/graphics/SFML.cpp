@@ -87,7 +87,7 @@ void SFML::update(GameState &state) {
         std::cerr << "Current player not found." << std::endl;
         return;
     }
-    const float TILE_SIZE = 67.0f;
+    const float tilesize = static_cast<float>(TILE_SIZE);
     std::vector<Tile> map = currentPlayer.lock()->getMap();
     _mapSprites.clear();
     _trapInfos.clear();
@@ -144,7 +144,7 @@ void SFML::update(GameState &state) {
             continue;
         }
         sf::RectangleShape sprite;
-        sprite.setPosition(posX + TILE_SIZE/2, posY + TILE_SIZE/2);
+        sprite.setPosition(posX + tilesize/2, posY + tilesize/2);
         sprite.setSize(sf::Vector2f(TILE_SIZE, TILE_SIZE));
         sprite.setFillColor(sf::Color::Transparent);
         _mapSprites.push_back(sprite);

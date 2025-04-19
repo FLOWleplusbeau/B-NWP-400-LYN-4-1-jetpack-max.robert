@@ -10,6 +10,8 @@
 
     #define COIN 'c'
     #define ELECTRIC_TRAP 'e'
+    #define TILE_SIZE 64
+
 
 class Tile {
     public:

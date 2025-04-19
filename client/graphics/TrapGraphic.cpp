@@ -7,6 +7,7 @@
 
 #include "TrapGraphic.hpp"
 #include <iostream>
+#include "../../common/Tile.hpp"
 
 TrapGraphic::TrapGraphic() : _currentFrame(0), _animationTime(0), _frameDuration(0.1f), _frameCount(4)
 {
@@ -40,7 +41,7 @@ void TrapGraphic::update(float deltaTime)
 
 void TrapGraphic::draw(sf::RenderWindow &window, float x, float y, TrapOrientation orientation, int length)
 {
-    const float tileSize = 67.0f;
+    const float tileSize = static_cast<float>(TILE_SIZE);
 
     if (orientation == HORIZONTAL) {
         float centerX = x;
