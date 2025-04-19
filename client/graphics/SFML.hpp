@@ -36,7 +36,7 @@ class SFML {
         sf::Texture                     _backgroundTexture;
         sf::Sprite                      _background1;
         sf::Sprite                      _background2;
-        int                             _backgroundOffset;
+        float                            _backgroundOffset;
         std::vector<sf::RectangleShape> _mapSprites;
         CoinGraphic                     _coinGraphic;
         TrapGraphic                     _trapGraphic;

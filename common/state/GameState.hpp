@@ -27,10 +27,10 @@ class GameState {
         float getDeltaTime() const;
     private:
         void handleEvents();
-        std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
-        int _currentPlayerId;
         float _dt;
-        std::chrono::time_point<std::chrono::high_resolution_clock> lastTime;
+        std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
+        int _currentPlayerId;
+        std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
 };
 
 #endif /* !GAME_HPP_ */

@@ -15,20 +15,19 @@
 
 SFML::SFML() {
     _window.create(sf::VideoMode(800, 600), "Jetpack");
-    _window.setFramerateLimit(60);
+    // _window.setFramerateLimit(60);
     if (!_backgroundTexture.loadFromFile("client/assets/background.png")) {
-        std::cerr << "Failed to load background texture!" << std::endl;
-    } else {
-        sf::Vector2u textureSize = _backgroundTexture.getSize();
-        sf::IntRect textureRect(0, 0, textureSize.x, textureSize.y);
-        float scaleFactor = 600.0f / textureSize.y;
-        _background1.setTexture(_backgroundTexture);
-        _background1.setTextureRect(textureRect);
-        _background1.setScale(1.0f, scaleFactor);
-        _background2.setTexture(_backgroundTexture);
-        _background2.setTextureRect(textureRect);
-        _background2.setScale(1.0f, scaleFactor);
+       throw std::runtime_error("Failed to load background texture");
     }
+    sf::Vector2u textureSize = _backgroundTexture.getSize();
+    sf::IntRect textureRect(0, 0, textureSize.x, textureSize.y);
+    float scaleFactor = 600.0f / textureSize.y;
+    _background1.setTexture(_backgroundTexture);
+    _background1.setTextureRect(textureRect);
+    _background1.setScale(1.0f, scaleFactor);
+    _background2.setTexture(_backgroundTexture);
+    _background2.setTextureRect(textureRect);
+    _background2.setScale(1.0f, scaleFactor);
     _backgroundOffset = 0;
 }
 
@@ -81,7 +80,7 @@ void SFML::updatePlayers(GameState &state) {
         if (_players.find(id) == _players.end()) {
             createPlayer(playerState);
         }
-        _players[id]->update(playerState);
+        _players[id]->update(playerState, state.getDeltaTime());
     }
     for (auto it = _players.begin(); it != _players.end();) {
         if (state.getPlayer(it->first) == nullptr) {
@@ -167,8 +166,10 @@ void SFML::updateMap(GameState &state) {
 }
 
 void SFML::updateBackground(GameState &state) {
-    _backgroundOffset += 2;
-    int offsetX = _backgroundOffset % _backgroundTexture.getSize().x;
+    _backgroundOffset = _backgroundOffset + 200 * state.getDeltaTime();
+    std::cout << "DeltaTime: " << state.getDeltaTime() << std::endl;
+    std::cout << "Background Offset: " << _backgroundOffset << std::endl;
+    int offsetX = static_cast<int>(_backgroundOffset) % _backgroundTexture.getSize().x;
     _background1.setPosition(-offsetX, 0);
     _background2.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
 }

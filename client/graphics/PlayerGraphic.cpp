@@ -24,7 +24,7 @@ PlayerGraphic::PlayerGraphic() {
 
 PlayerGraphic::~PlayerGraphic() {};
 
-void PlayerGraphic::update(std::shared_ptr<PlayerState> pState)
+void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
 {
     if (!pState)
         return;
@@ -36,7 +36,12 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState)
     static float timer = 0.0f;
     static int currentFrame = 0;
     static int animationRow = 0;
-    timer += 0.016f; // 60 FPS
+    if (pState->getSpeed() < 0) {
+        animationRow = 1;
+    } else if (pState->getSpeed() > 0) {
+        animationRow = 0;
+    }
+    timer += deltaTime;
     if (timer >= 0.15f) {
         timer = 0.0f;
         currentFrame = (currentFrame + 1) % 4;
@@ -45,11 +50,6 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState)
             animationRow * P_HEIGHT,
             P_WIDTH, P_HEIGHT
         ));
-    }
-    if (pState->getSpeed() < 0) {
-        animationRow = 1;
-    } else if (pState->getSpeed() > 0) {
-        animationRow = 0;
     }
 }
 

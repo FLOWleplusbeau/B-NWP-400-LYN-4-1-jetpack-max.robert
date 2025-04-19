@@ -7,16 +7,17 @@
 
 #include "GameState.hpp"
 #include "PlayerState.hpp"
+#include <chrono>
 #include <unordered_map>
 
-GameState::GameState() {}
+GameState::GameState(): _dt(0), _timepoint(std::chrono::high_resolution_clock::now()), _currentPlayerId(-1) {}
 GameState::~GameState() {}
 
 void GameState::update() {
     auto currentTime = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<float> elapsedTime = currentTime - lastTime;
+    std::chrono::duration<float> elapsedTime = currentTime - _timepoint;
     _dt = elapsedTime.count();
-    lastTime = currentTime;
+    _timepoint = currentTime;
 
     for (auto &player : _playerList) {
         player.second->update(_dt);

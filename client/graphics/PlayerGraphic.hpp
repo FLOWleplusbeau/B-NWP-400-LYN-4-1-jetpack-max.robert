@@ -20,7 +20,7 @@ class PlayerGraphic {
     public:
         PlayerGraphic();
         ~PlayerGraphic();
-        void update(std::shared_ptr<PlayerState>);
+        void update(std::shared_ptr<PlayerState>, float deltaTime);
         void draw(sf::RenderWindow &window, bool debug = false);
     private:
         sf::Texture _texture;
