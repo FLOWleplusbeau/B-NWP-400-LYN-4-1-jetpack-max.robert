@@ -21,8 +21,6 @@
 Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug) {
     this->_socket.bindPort(port);
     this->_socket.startListening(MAX_CLIENT);
-    this->_fds[0].fd = this->_socket.getSocketFd();
-    this->_fds[0].events = POLLIN;
     this->_nbClients = 0;
     for (auto &client : _clientsList) {
         client = nullptr;
@@ -86,8 +84,6 @@ int Server::addClient(int clientFd) {
     for (int i = 0; i < MAX_CLIENT; ++i) {
         if (!_clientsList[i]) {
             _clientsList[i] = std::make_unique<ClientHandler>(clientFd, i);
-            _fds[_nbClients + 1].fd = clientFd;
-            _fds[_nbClients + 1].events = POLLIN;
             _nbClients++;
             std::cout << "Client added at index " << i << std::endl;
             return i;
@@ -104,11 +100,6 @@ void Server::removeClient(int index) {
 
     _clientsList[index]->disconnect();
     _clientsList[index].reset();
-
-    for (int i = index + 1; i < _nbClients; ++i) {
-        _fds[i] = _fds[i + 1];
-    }
-    _fds[_nbClients].fd = -1;
     _nbClients--;
     std::cout << "Client removed at index " << index << std::endl;
 }
@@ -157,19 +148,13 @@ void Server::serverLoop() {
 }
 
 void Server::handleConnections() {
-    int ret = poll(this->_fds, MAX_CLIENT + 1, -1);
-
-    if (ret == -1) {
-        perror("poll");
-        return;
+    if (_socket.isReadable(0)) {
+        this->handleNewConnection();
     }
-    for (int i = 0; i <= MAX_CLIENT; ++i) {
-        if (this->_fds[i].revents & POLLIN) {
-            if (this->_fds[i].fd == this->_socket.getSocketFd()) {
-                handleNewConnection();
-            } else {
-                handleClientMessage(i - 1);
-            }
+    for (int i = 0; i < _nbClients; ++i) {
+        std::cout << "Checking client " << i << std::endl;
+        if (_clientsList[i] && _clientsList[i]->getSocket().isReadable(0)) {
+            this->handleClientMessage(i);
         }
     }
 }
@@ -214,21 +199,17 @@ void Server::handleNewConnection() {
 }
 
 void Server::handleClientMessage(int i) {
-    if (i < 0 || i >= MAX_CLIENT || !_clientsList[i]) {
-        return;
-    }
-
     char buffer[1024] = {0};
-    ssize_t bytes = read(this->_fds[i + 1].fd, buffer, sizeof(buffer));
-
-    if (bytes <= 0) {
-        std::cout << "Client " << i << " disconnected." << std::endl;
-        removeClient(i);
-        _gameState.removePlayer(i);
+    std::string bytes = _clientsList[i]->getSocket().receive();
+    std::cout << "Received message from client " << _clientsList[i]->getId() << ": " << bytes << std::endl;
+    if (bytes.size() <= 0) {
+        std::cout << "Client " << _clientsList[i]->getId() << " disconnected." << std::endl;
+        removeClient(_clientsList[i]->getId());
+        _gameState.removePlayer(_clientsList[i]->getId());
         return;
     }
 
-    Packet packet(buffer, bytes);
+    Packet packet(bytes);
     std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
     if (command) {
         command->apply(*this);

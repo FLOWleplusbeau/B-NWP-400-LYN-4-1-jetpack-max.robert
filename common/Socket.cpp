@@ -106,10 +106,11 @@ void Socket::closeSocket() {
 
 bool Socket::isReadable(int timeout_ms) const {
     struct pollfd pfd;
-    pfd.fd = this->_fd;        // your socket's file descriptor
+    pfd.fd = this->_fd;
     pfd.events = POLLIN;
     pfd.revents = 0;
 
+    std::cout << "Checking if socket is readable: " << this->_fd << std::endl;
     int ret = poll(&pfd, 1, timeout_ms);
-    return ret > 0 && (pfd.revents & POLLIN);
+    return pfd.revents & POLLIN;
 }
