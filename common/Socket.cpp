@@ -110,7 +110,6 @@ bool Socket::isReadable(int timeout_ms) const {
     pfd.events = POLLIN;
     pfd.revents = 0;
 
-    std::cout << "Checking if socket is readable: " << this->_fd << std::endl;
     int ret = poll(&pfd, 1, timeout_ms);
-    return pfd.revents & POLLIN;
+    return ret > 0 && (pfd.revents & POLLIN);
 }

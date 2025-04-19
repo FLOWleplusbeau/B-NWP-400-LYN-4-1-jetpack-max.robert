@@ -148,12 +148,11 @@ void Server::serverLoop() {
 }
 
 void Server::handleConnections() {
-    if (_socket.isReadable(0)) {
+    if (_socket.isReadable()) {
         this->handleNewConnection();
     }
     for (int i = 0; i < _nbClients; ++i) {
-        std::cout << "Checking client " << i << std::endl;
-        if (_clientsList[i] && _clientsList[i]->getSocket().isReadable(0)) {
+        if (_clientsList[i] && _clientsList[i]->getSocket().isReadable()) {
             this->handleClientMessage(i);
         }
     }
@@ -199,17 +198,14 @@ void Server::handleNewConnection() {
 }
 
 void Server::handleClientMessage(int i) {
-    char buffer[1024] = {0};
-    std::string bytes = _clientsList[i]->getSocket().receive();
-    std::cout << "Received message from client " << _clientsList[i]->getId() << ": " << bytes << std::endl;
-    if (bytes.size() <= 0) {
-        std::cout << "Client " << _clientsList[i]->getId() << " disconnected." << std::endl;
-        removeClient(_clientsList[i]->getId());
+    std::string message = _clientsList[i]->getSocket().receive();
+    if (message.size() <= 0) {
         _gameState.removePlayer(_clientsList[i]->getId());
+        removeClient(i);
         return;
     }
 
-    Packet packet(bytes);
+    Packet packet(message);
     std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
     if (command) {
         command->apply(*this);
