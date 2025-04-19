@@ -167,8 +167,6 @@ void SFML::updateMap(GameState &state) {
 
 void SFML::updateBackground(GameState &state) {
     _backgroundOffset = _backgroundOffset + 200 * state.getDeltaTime();
-    std::cout << "DeltaTime: " << state.getDeltaTime() << std::endl;
-    std::cout << "Background Offset: " << _backgroundOffset << std::endl;
     int offsetX = static_cast<int>(_backgroundOffset) % _backgroundTexture.getSize().x;
     _background1.setPosition(-offsetX, 0);
     _background2.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
