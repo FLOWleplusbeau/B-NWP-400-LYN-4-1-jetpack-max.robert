@@ -36,21 +36,25 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
     static float timer = 0.0f;
     static int currentFrame = 0;
     static int animationRow = 0;
-    if (pState->getSpeed() < 0) {
-        animationRow = 1;
-    } else if (pState->getSpeed() > 0) {
-        animationRow = 0;
+    State state = pState->getState();
+    switch (state) {
+        case JETPACK:
+            animationRow = 1;
+            break;
+        default:
+            animationRow = 0;
+            break;
     }
     timer += deltaTime;
     if (timer >= 0.15f) {
         timer = 0.0f;
         currentFrame = (currentFrame + 1) % 4;
-        _sprite.setTextureRect(sf::IntRect(
-            currentFrame * P_WIDTH,
-            animationRow * P_HEIGHT,
-            P_WIDTH, P_HEIGHT
-        ));
     }
+    _sprite.setTextureRect(sf::IntRect(
+        currentFrame * P_WIDTH,
+        animationRow * P_HEIGHT,
+        P_WIDTH, P_HEIGHT
+    ));
 }
 
 void PlayerGraphic::draw(sf::RenderWindow &window, bool debug)

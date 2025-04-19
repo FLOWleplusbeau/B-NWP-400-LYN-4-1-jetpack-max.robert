@@ -15,12 +15,15 @@ PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
 
-    _speed += GRAVITY * deltaTime;
-    if (_speed > 10)
-        _speed = 10;
-    if (_speed < -10)
-        _speed = -10;
-    _y += _speed;
+    if (_state == JETPACK) {
+        _speed -= P_JUMPFORCE * deltaTime;
+    }
+    _speed += P_GRAVITY * deltaTime;
+    if (_speed > P_MAXSPEED)
+        _speed = P_MAXSPEED;
+    if (_speed < -P_MAXSPEED)
+        _speed = -P_MAXSPEED;
+    _y += _speed * deltaTime;
     if (_y > 600 - _height){
         _y = 600 - _height;
         _speed = 0;
@@ -48,6 +51,16 @@ void PlayerState::addSpeed(float speed, float deltaTime) {
 
 void PlayerState::setMap(const std::vector<Tile> &map) {
     _map = map;
+}
+
+void PlayerState::setJetpacking(bool jetpacking) {
+    if (_state == DEAD || _state == STUNED)
+        return;
+    if (jetpacking) {
+        _state = JETPACK;
+    } else {
+        _state = RUN;
+    }
 }
 
 void PlayerState::setState(State state) {

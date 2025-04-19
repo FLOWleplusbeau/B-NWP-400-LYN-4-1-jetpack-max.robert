@@ -15,7 +15,6 @@
 
 SFML::SFML() {
     _window.create(sf::VideoMode(800, 600), "Jetpack");
-    // _window.setFramerateLimit(60);
     if (!_backgroundTexture.loadFromFile("client/assets/background.png")) {
        throw std::runtime_error("Failed to load background texture");
     }
@@ -59,7 +58,9 @@ void SFML::processEvents(GameState &state, float deltaTime) {
         if (_players.find(playerState->getId()) != _players.end()) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
                 sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
-                playerState->addSpeed(JUMPFORCE, deltaTime);
+                playerState->setJetpacking(true);
+            } else {
+                playerState->setJetpacking(false);
             }
         }
     }

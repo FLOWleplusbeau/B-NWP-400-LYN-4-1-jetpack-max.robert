@@ -11,8 +11,9 @@
 #include <vector>
 #include "../Tile.hpp"
 
-    #define GRAVITY 20
-    #define JUMPFORCE 100
+    #define P_GRAVITY 2000
+    #define P_JUMPFORCE 4000
+    #define P_MAXSPEED 1000
     #define P_WIDTH 134
     #define P_HEIGHT 133
     #define P_SCALE 0.5f
@@ -35,6 +36,7 @@ class PlayerState {
         void setPosition(int x, int y);
         void setMap(const std::vector<Tile> &map);
         void setState(State state);
+        void setJetpacking(bool jetpacking);
         void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;
@@ -46,8 +48,8 @@ class PlayerState {
         void move(int dx, int dy);
     private:
         int _id;
-        int _x;
-        int _y;
+        float _x;
+        float _y;
         int _width;
         int _height;
         float _speed;

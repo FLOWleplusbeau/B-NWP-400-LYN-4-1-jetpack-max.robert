@@ -90,8 +90,8 @@ int Client::runConnection()
             } else {
                 std::cerr << "Unknown command type." << std::endl;
             }
-            // if (_debug)
-            //     packet.printBytes();
+            if (_debug)
+                packet.printBytes();
         }
     }
     return 0;
