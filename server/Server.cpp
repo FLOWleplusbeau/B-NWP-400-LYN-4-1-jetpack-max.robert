@@ -206,7 +206,6 @@ void Server::handleSendPacketsGame() {
             }
 
             PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
-            std:: cout << "Player " << player << " collision type: " << static_cast<int>(collision.type) << " offset: " << _gameState.getOffset() << std::endl;
             switch (collision.type) {
                 case COIN:
                     std::cout << "Player " << player << " collected a coin!" << std::endl;
