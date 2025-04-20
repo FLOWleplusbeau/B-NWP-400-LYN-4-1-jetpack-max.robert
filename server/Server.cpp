@@ -11,6 +11,7 @@
 #include "../common/Packet.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
+#include "command/Ready.hpp"
 #include "command/ServerCommand.hpp"
 #include "command/SetId.hpp"
 #include "../common/command/Map.hpp"
@@ -18,7 +19,8 @@
 #include <iostream>
 #include <fstream>
 
-Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug) {
+Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug),
+    _timepoint(std::chrono::high_resolution_clock::now()) {
     this->_socket.bindPort(port);
     this->_socket.startListening(MAX_CLIENT);
     this->_nbClients = 0;
@@ -31,6 +33,8 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::READY,
+        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandReady>(p); });
     loadMap(_mapPath);
     printMap();
 }
@@ -125,27 +129,61 @@ void Server::broadcastMessageExlude(const std::string &message, int exclude) {
 }
 
 void Server::serverLoop() {
-    int left = 0;
-    auto start = std::chrono::high_resolution_clock::now();
 
     while (1) {
         this->handleConnections();
         this->_gameState.update();
-        auto now = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<double> elapsed = now - start;
-        if (elapsed.count() > 0.01) {
-            start = now;
-            std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
-            for (const auto &[player, playerState] : playerList) {
-                if (_clientsList.at(player)) {
-                    ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
-                    Packet packet = moveCommand.getPacket();
-                    this->broadcastMessageExlude(packet.getStringData(), player);
-                    packet.printBytes();
-                }
-            }
+        this->handleSendPackets();
+    }
+}
+
+void Server::handleSendPackets() {
+    auto now = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = now - _timepoint;
+    if (elapsed.count() > 0.01) {
+        _timepoint = now;
+        switch (_gameState.getState()) {
+            case GameState::LOBBY:
+                this->handleSendPacketsLobby();
+                break;
+            case GameState::GAME:
+                this->handleSendPacketsGame();
+                break;
+            case GameState::GAMEOVER:
+                this->handleSendPacketsEnd();
+                break;
         }
     }
+}
+
+void Server::handleSendPacketsLobby() {
+    std::cout << "Sending packets to lobby" << std::endl;
+    std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    for (const auto &[player, playerState] : playerList) {
+        std::cout << "Sending packets to player " << player << std::endl;
+        if (_clientsList.at(player)) {
+            ServerCommandReady readyCommand(player, playerState->isReady());
+            Packet packet = readyCommand.getPacket();
+            this->broadcastMessageExlude(packet.getStringData(), player);
+            packet.printBytes();
+        }
+    }
+}
+
+void Server::handleSendPacketsGame() {
+    std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    for (const auto &[player, playerState] : playerList) {
+        if (_clientsList.at(player)) {
+            ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
+            Packet packet = moveCommand.getPacket();
+            this->broadcastMessageExlude(packet.getStringData(), player);
+            packet.printBytes();
+        }
+    }
+}
+
+void Server::handleSendPacketsEnd() {
+    // TODO: Implement this function
 }
 
 void Server::handleConnections() {

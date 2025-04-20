@@ -16,6 +16,7 @@
 #include "command/ClientCommand.hpp"
 #include "command/Map.hpp"
 #include "command/Move.hpp"
+#include "command/Ready.hpp"
 #include "command/SetId.hpp"
 #include "command/ConnectPlayer.hpp"
 
@@ -30,6 +31,8 @@ Client::Client(const std::string &address, int port, bool debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
     _commandFactory.registerCommand(PacketType::MAP,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMap>(p); });
+    _commandFactory.registerCommand(PacketType::READY,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandReady>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -104,7 +107,13 @@ void Client::sendGamePackets()
 
 void Client::sendLobbyPackets()
 {
-    // Handle lobby packets if needed
+    std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
+    if (currentPlayer) {
+        ClientCommandReady command(currentPlayer->getId(), currentPlayer->isReady());
+        Packet packet = command.getPacket();
+        this->_socket.sendMessage(packet.getStringData());
+        std::cout << "Sending ready packet: " << packet.getStringData() << std::endl;
+    }
 }
 void Client::sendGameOverPackets()
 {
