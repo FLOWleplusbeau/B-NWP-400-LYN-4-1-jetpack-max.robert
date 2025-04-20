@@ -9,6 +9,7 @@
 #include "Server.hpp"
 #include "../common/Socket.hpp"
 #include "../common/Packet.hpp"
+#include "../common/command/Start.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -159,24 +160,40 @@ void Server::handleSendPackets() {
 
 void Server::handleSendPacketsLobby() {
     std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    size_t playerCount = playerList.size();
+    bool allReady = true;
+
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
             ServerCommandReady readyCommand(player, playerState->isReady());
             Packet packet = readyCommand.getPacket();
             this->broadcastMessageExlude(packet.getStringData(), player);
-            packet.printBytes();
+            if (playerState->isReady() == false)
+                allReady = false;
+            if (_debug)
+                packet.printBytes();
         }
+    }
+    if (playerCount >= 2 && allReady) {
+        _gameState.setState(GameState::GAME);
+        CommandStart startGameCommand;
+        Packet packet = startGameCommand.getPacket();
+        this->broadcastMessage(packet.getStringData());
+        if (_debug)
+            packet.printBytes();
     }
 }
 
 void Server::handleSendPacketsGame() {
+
     std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
             ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
             Packet packet = moveCommand.getPacket();
             this->broadcastMessageExlude(packet.getStringData(), player);
-            packet.printBytes();
+            if (_debug)
+                packet.printBytes();
         }
     }
 }
@@ -244,7 +261,8 @@ void Server::handleClientMessage(int i) {
     }
 
     _clientsList[i]->getPacketArena().addData(message);
-    std::cout << _clientsList[i]->getPacketArena().getSize() << " bytes in buffer" << std::endl;
+    if (_debug)
+        std::cout << "Received " << message.size() << " bytes from client." << i << std::endl;
     std::vector<Packet> packets = _clientsList[i]->getPacketArena().getValidPacket();
     for (auto &packet : packets) {
         std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);

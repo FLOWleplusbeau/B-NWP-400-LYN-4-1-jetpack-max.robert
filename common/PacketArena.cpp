@@ -24,16 +24,15 @@ std::vector<Packet> PacketArena::getValidPacket() {
     std::vector<Packet> packets;
     size_t offset = 0;
 
-    std::cout << "Buffer size: " << this->buffer.size() << std::endl;
     while (offset + sizeof(int) * 2 <= this->buffer.size()) {
         Packet packet(this->buffer.substr(offset));
         int packetId = packet.readInt();
         int packetSize = packet.readInt();
 
-        std::cout << "Packet ID: " << packetId << ", Packet Size: " << packetSize << std::endl;
-        if (packetSize <= 0 || packetId < 0 || packetId >= static_cast<int>(PacketType::MAX)) {
-            std::cerr << "Invalid packet detected. Skipping remaining buffer." << std::endl;
-            break;
+        if (packetId >= static_cast<int>(PacketType::MAX)) {
+            std::cerr << "Invalid packet detected" << packetId << std::endl;
+            offset += sizeof(int) * 2;
+            continue;
         }
         size_t totalPacketSize = sizeof(int) * 2 + packetSize;
         if (offset + totalPacketSize > this->buffer.size()) {
