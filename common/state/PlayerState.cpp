@@ -99,3 +99,23 @@ void PlayerState::move(int dx, int dy) {
     _x += dx;
     _y += dy;
 }
+
+PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {
+    for (auto &tile : _map) {
+        float tx = tile.getX() * TILE_SIZE - xOffset;
+        float ty = tile.getY() * TILE_SIZE;
+        if (_x + _width > tx  && _x < tx + TILE_SIZE &&
+            _y + _height > ty  && _y < ty + TILE_SIZE) {
+            CollisionInfo info;
+            info.x = tile.getX();
+            info.y = tile.getY();
+            info.type = tile.getType();
+            return info;
+        }
+    }
+    CollisionInfo info;
+    info.x = -1;
+    info.y = -1;
+    info.type = 0;
+    return info;
+}

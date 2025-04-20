@@ -71,7 +71,6 @@ int Client::runConnection()
         std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
         if (currentPlayer) {
             ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
-            std::cout << "Current Player: " << currentPlayer->getId() << "Pos: " << currentPlayer->getPositionX() << " " << currentPlayer->getPositionY() << std::endl;
             Packet packet = moveCommand.getPacket();
             this->_socket.sendMessage(packet.getStringData());
         }

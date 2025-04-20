@@ -31,7 +31,6 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
     float x = static_cast<float>(pState->getPositionX());
     float y = static_cast<float>(pState->getPositionY());
 
-    x = 200.0f;
     _sprite.setPosition(x, y);
     static float timer = 0.0f;
     static int currentFrame = 0;

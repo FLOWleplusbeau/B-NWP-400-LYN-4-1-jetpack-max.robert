@@ -46,6 +46,12 @@ class PlayerState {
         State getState() const;
         const std::vector<Tile> &getMap() const;
         void move(int dx, int dy);
+        struct CollisionInfo {
+            int x;
+            int y;
+            char type;
+        };
+        CollisionInfo getCollision(int xOffset) const;
     private:
         int _id;
         float _x;
