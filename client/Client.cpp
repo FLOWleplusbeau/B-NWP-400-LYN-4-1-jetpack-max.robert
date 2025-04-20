@@ -19,6 +19,7 @@
 #include "command/Ready.hpp"
 #include "command/SetId.hpp"
 #include "command/ConnectPlayer.hpp"
+#include "command/Start.hpp"
 
 
 Client::Client(const std::string &address, int port, bool debug)
@@ -33,6 +34,8 @@ Client::Client(const std::string &address, int port, bool debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMap>(p); });
     _commandFactory.registerCommand(PacketType::READY,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandReady>(p); });
+    _commandFactory.registerCommand(PacketType::START,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandStart>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
