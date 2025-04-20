@@ -5,7 +5,7 @@
 ** CommandMap
 */
 
-#include "CommandMap.hpp"
+#include "Map.hpp"
 #include <cstring>
 #include <iostream>
 

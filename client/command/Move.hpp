@@ -9,7 +9,7 @@
     #define MOVECOMMAND_HPP_
 
 #include "ClientCommand.hpp"
-#include "../../common/command/CommandMove.hpp"
+#include "../../common/command/Move.hpp"
 
 class ClientCommandMove : public ClientCommand, public CommandMove {
     public:

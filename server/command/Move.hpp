@@ -9,7 +9,7 @@
     #define MOVE_HPP_
 
 #include "ServerCommand.hpp"
-#include "../../common/command/CommandMove.hpp"
+#include "../../common/command/Move.hpp"
 
 class ServerCommandMove : public ServerCommand, public CommandMove {
     public:

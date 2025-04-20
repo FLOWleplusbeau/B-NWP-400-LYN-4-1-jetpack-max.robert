@@ -5,7 +5,7 @@
 ** CommandSetId
 */
 
-#include "CommandSetId.hpp"
+#include "SetId.hpp"
 
 CommandSetId::CommandSetId(Packet &packet) {
     this->_id = packet.readInt();

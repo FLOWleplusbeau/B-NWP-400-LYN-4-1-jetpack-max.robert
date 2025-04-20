@@ -9,7 +9,7 @@
     #define CLIENTCOMMANDMAP_HPP_
 
 #include "ClientCommand.hpp"
-#include "../../common/command/CommandMap.hpp"
+#include "../../common/command/Map.hpp"
 
 class ClientCommandMap : public CommandMap, public ClientCommand {
     public:

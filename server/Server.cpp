@@ -13,7 +13,7 @@
 #include "command/Move.hpp"
 #include "command/ServerCommand.hpp"
 #include "command/SetId.hpp"
-#include "../common/command/CommandMap.hpp"
+#include "../common/command/Map.hpp"
 #include <chrono>
 #include <iostream>
 #include <fstream>

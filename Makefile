@@ -19,10 +19,10 @@ CLIENT_SRCS		=	client/main.cpp							\
 					common/Tile.cpp							\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
-					common/command/CommandConnectPlayer.cpp \
-					common/command/CommandMap.cpp			\
-					common/command/CommandMove.cpp			\
-					common/command/CommandSetId.cpp			\
+					common/command/ConnectPlayer.cpp 		\
+					common/command/Map.cpp					\
+					common/command/Move.cpp					\
+					common/command/SetId.cpp				\
 					client/command/ConnectPlayer.cpp		\
 					client/command/Move.cpp					\
 					client/command/Map.cpp					\
@@ -41,10 +41,10 @@ SERVER_SRCS		=	server/main.cpp							\
 					common/Tile.cpp							\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
-					common/command/CommandConnectPlayer.cpp \
-					common/command/CommandMap.cpp				\
-					common/command/CommandMove.cpp			\
-					common/command/CommandSetId.cpp			\
+					common/command/ConnectPlayer.cpp 		\
+					common/command/Map.cpp					\
+					common/command/Move.cpp					\
+					common/command/SetId.cpp				\
 					server/command/ConnectPlayer.cpp		\
 					server/command/Move.cpp					\
 					server/command/Map.cpp					\
