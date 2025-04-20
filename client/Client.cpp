@@ -68,32 +68,71 @@ int Client::runConnection()
     std::chrono::milliseconds interval(50);
     while (1) {
         // std::this_thread::sleep_for(interval);
-        std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
-        if (currentPlayer) {
-            ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
-            Packet packet = moveCommand.getPacket();
-            this->_socket.sendMessage(packet.getStringData());
+        sendPackets();
+        if (this->readConnection() == -1) {
+            std::cerr << "Error reading connection." << std::endl;
+            break;
         }
-        if (this->_socket.isReadable(0)) {
-            std::string message = this->_socket.receive();
-            if (message.empty()) {
-                std::cerr << "Server closed the connection." << std::endl;
-                break;
-            }
-            this->_packetArena.addData(message);
-            std::vector<Packet> packets = this->_packetArena.getValidPacket();
-            for (Packet &packet : packets) {
-                std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+    }
+    return 0;
+}
 
-                if (command) {
-                    command->apply(this->_gameState);
-                } else {
-                    std::cerr << "Unknown command type." << std::endl;
-                }
-                if (_debug)
-                    packet.printBytes();
-            }
+void Client::sendPackets()
+{
+    switch (this->_gameState.getState()) {
+        case GameState::LOBBY:
+            sendLobbyPackets();
+            break;
+        case GameState::GAME:
+            sendGamePackets();
+            break;
+        case GameState::GAMEOVER:
+            sendGameOverPackets();
+            break;
+    }
+}
+
+void Client::sendGamePackets()
+{
+    std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
+    if (currentPlayer) {
+        ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
+        Packet packet = moveCommand.getPacket();
+        this->_socket.sendMessage(packet.getStringData());
+    }
+}
+
+void Client::sendLobbyPackets()
+{
+    // Handle lobby packets if needed
+}
+void Client::sendGameOverPackets()
+{
+    // Handle game over packets if needed
+}
+
+int Client::readConnection()
+{
+    if (!this->_socket.isReadable(0))
+        return 0;
+
+    std::string message = this->_socket.receive();
+    if (message.empty()) {
+        std::cerr << "Server closed the connection." << std::endl;
+        return -1;
+    }
+    this->_packetArena.addData(message);
+    std::vector<Packet> packets = this->_packetArena.getValidPacket();
+    for (Packet &packet : packets) {
+        std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+
+        if (command) {
+            command->apply(this->_gameState);
+        } else {
+            std::cerr << "Unknown command type." << std::endl;
         }
+        if (_debug)
+            packet.printBytes();
     }
     return 0;
 }

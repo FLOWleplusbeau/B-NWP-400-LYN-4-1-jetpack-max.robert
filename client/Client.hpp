@@ -24,6 +24,11 @@ class Client {
         int connectServer(const std::string &address, int port);
         void disconnect();
     private:
+        void sendPackets();
+        void sendGamePackets();
+        void sendLobbyPackets();
+        void sendGameOverPackets();
+        int  readConnection();
         Socket _socket;
         SFML _app;
         GameState _gameState;
