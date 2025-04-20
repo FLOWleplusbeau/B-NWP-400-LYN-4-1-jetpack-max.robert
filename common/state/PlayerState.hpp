@@ -29,7 +29,6 @@ class PlayerState {
         void setPosition(int x, int y);
         void setMap(const std::vector<Tile> &map);
         enum State {
-            IDLE,
             RUN,
             JETPACK,
             STUNED,
@@ -37,12 +36,14 @@ class PlayerState {
         };
         void setState(State state);
         void setJetpacking(bool jetpacking);
+        void setReady(bool ready);
         void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;
         int getWidth() const;
         int getHeight() const;
         int getSpeed() const;
+        bool isReady() const;
         State getState() const;
         void move(int dx, int dy);
         const std::vector<Tile> &getMap() const;
@@ -60,6 +61,7 @@ class PlayerState {
         int _width;
         int _height;
         float _speed;
+        bool _ready;
         State _state;
         std::vector<Tile> _map;
 };

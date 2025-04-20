@@ -238,7 +238,26 @@ void SFML::renderLobby() {
     text.setString("Lobby");
     text.setCharacterSize(50);
     text.setFillColor(sf::Color::White);
-    text.setPosition(350, 250);
+    text.setPosition(350, 200);
+    int offsetX = 100;
+    for (auto &playerPair : _players) {
+        sf::Text id;
+        sf::Text r_state;
+        id.setFont(_font);
+        r_state.setFont(_font);
+        id.setString(std::to_string(playerPair.first));
+        id.setCharacterSize(30);
+        id.setFillColor(sf::Color::White);
+        id.setPosition(offsetX, 300);
+        bool isReady = playerPair.second.get()->isReady();
+        r_state.setCharacterSize(30);
+        r_state.setFillColor(isReady ? sf::Color::Green : sf::Color::Red);
+        r_state.setString(isReady ? "READY" : "NOT READY");
+        r_state.setPosition(offsetX, 350);
+        _window.draw(id);
+        _window.draw(r_state);
+        offsetX += 200;
+    }
     _window.draw(text);
 }
 

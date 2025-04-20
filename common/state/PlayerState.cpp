@@ -10,7 +10,7 @@
 
 PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
     _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0),
-    _state(IDLE) {}
+    _state(RUN) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
@@ -67,6 +67,10 @@ void PlayerState::setState(State state) {
     _state = state;
 }
 
+void PlayerState::setReady(bool ready) {
+    _ready = ready;
+}
+
 const std::vector<Tile> &PlayerState::getMap() const {
     return _map;
 }
@@ -93,6 +97,10 @@ int PlayerState::getHeight() const {
 
 PlayerState::State PlayerState::getState() const {
     return _state;
+}
+
+bool PlayerState::isReady() const {
+    return _ready;
 }
 
 void PlayerState::move(int dx, int dy) {
