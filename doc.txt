@@ -46,13 +46,68 @@ given by the **Payload Size**
 
 4. All the Packets
 
-Packet Name: Connect
+Packet Name: SET_ID
 Packet ID: 0x01
 Fields:
+    -Int: Player ID assigned by the server
+Server -> Assigns a unique ID to a newly connected client
+Client <- Sets current player ID and adds player to game state
 
-5. Example Packets exange
-	
+Packet Name: CONNECT_PLAYER
+Packet ID: 0x02
+Fields:
+    -Int: Player ID
+Server -> Broadcasts when a new player connects to all clients
+Client <- Adds a new player to the game state
 
+Packet Name: DISCONNECT_PLAYER
+Packet ID: 0x03
+Fields:
+    -Int: Player ID
+Server -> Broadcasts when a player disconnects
+Client <- Removes the player from the game state
+
+Packet Name: READY
+Packet ID: 0x04
+Fields:
+    -Int: Player ID
+    -Int: Ready status (0 = not ready, 1 = ready)
+Server <- Updates player ready status in game state
+Client <- Updates player ready status in game state
+
+Packet Name: START
+Packet ID: 0x05
+Fields:
+    (No fields)
+Server -> Sent when all players are ready to start the game
+Client <- Changes game state from LOBBY to GAME mode
+
+Packet Name: MOVE
+Packet ID: 0x06
+Fields:
+    -Int: Player ID
+    -Int: X position
+    -Int: Y position
+Server <- Updates player position in game state
+Client <- Updates player position in game state
+
+Packet Name: SPEED
+Packet ID: 0x07
+Fields:
+    -Int:   Player ID
+    -Float: Player's vertical speed
+    -Int:   Jetpack status (0 = off, 1 = on)
+Server <- Updates player speed and jetpack status
+Client <- Updates player speed and jetpack status
+
+Packet Name: MAP
+Packet ID: 0x09
+Fields:
+    -Int:    Map width
+    -Int:    Map height
+    -String: Map content (layout of coins and traps)
+Server -> Sends map data to client on connection
+Client <- Parses map data and creates game objects	
 
 Author's Address
 
