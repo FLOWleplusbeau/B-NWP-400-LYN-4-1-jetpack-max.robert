@@ -1,0 +1,61 @@
+Network Working Group                                        	Florian Reynaud
+                                                                      July 2024
+Category: Informational
+
+
+                     Jetpack Network Protocol Specification
+
+Status of This Memo
+
+This memo provides an informational specification of the
+Jetpack protocol used for client-server communication. This document is not an
+Internet Standards Track specification; it is published for informational
+purposes.
+
+Abstract
+
+This RFC describes the protocol used by Jetpack Game to communicate between
+clients and servers. It data format, packet structure
+negotiation process.
+
+1. Introduction
+
+Jetpack is a runner game developed by Florian Max and Raphael.
+This document specifies the communication protocol used by the Game to
+synchronize state between clients and servers.
+
+It is a stateful, packet-based protocol using TCP.
+
+2. Data Types
+
+Common types include:
+- `Int`: 4-bytes long Integer
+- `Float`: 
+- `String`: Int length-prefixed UTF-8
+
+3. Packet Structure
+
+Each packet is sent over TCP and has the structure:
+
++------------------+------------------+---------------------+
+| Int Packet ID    | Int Payload Size | Packet Payload      |
++------------------+------------------+---------------------+
+
+- **Int**: Variable-length integer encoding
+- **Payload**: All the data contained in the packet, it's size is
+given by the **Payload Size**
+
+
+
+4. All the Packets
+
+Packet Name: Connect
+Packet ID: 0x01
+Fields:
+	
+
+
+Author's Address
+
+Florian Reynaud 
+Lyon, France  
