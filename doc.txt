@@ -1,6 +1,5 @@
 Network Working Group                                        	Florian Reynaud
-                                                                      July 2024
-Category: Informational
+Category: Informational                                              April 2025
 
 
                      Jetpack Network Protocol Specification
@@ -45,13 +44,13 @@ Each packet is sent over TCP and has the structure:
 - **Payload**: All the data contained in the packet, it's size is
 given by the **Payload Size**
 
-
-
 4. All the Packets
 
 Packet Name: Connect
 Packet ID: 0x01
 Fields:
+
+5. Example Packets exange
 	
 
 
