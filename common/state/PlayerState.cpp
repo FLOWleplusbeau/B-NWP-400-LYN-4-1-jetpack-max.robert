@@ -49,6 +49,10 @@ void PlayerState::addSpeed(float speed, float deltaTime) {
     _speed += -speed * deltaTime;
 }
 
+void PlayerState::setSpeed(float speed) {
+    _speed = speed;
+}
+
 void PlayerState::setMap(const std::vector<Tile> &map) {
     _map = map;
 }

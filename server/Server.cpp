@@ -16,6 +16,7 @@
 #include "command/ServerCommand.hpp"
 #include "command/SetId.hpp"
 #include "../common/command/Map.hpp"
+#include "command/Speed.hpp"
 #include <chrono>
 #include <iostream>
 #include <fstream>
@@ -37,6 +38,8 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
     _commandFactory.registerCommand(PacketType::READY,
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandReady>(p); });
+    _commandFactory.registerCommand(PacketType::SPEED,
+        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSpeed>(p); });
     loadMap(_mapPath);
     printMap();
 }
@@ -192,8 +195,14 @@ void Server::handleSendPacketsGame() {
             ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
             Packet packet = moveCommand.getPacket();
             this->broadcastMessageExlude(packet.getStringData(), player);
-            if (_debug)
+            ServerCommandSpeed speedCommand(player, playerState->getSpeed(),
+                playerState->getState() == PlayerState::State::JETPACK ? 1 : 0);
+            Packet speedPacket = speedCommand.getPacket();
+            this->broadcastMessageExlude(speedPacket.getStringData(), player);
+            if (_debug) {
                 packet.printBytes();
+                speedPacket.printBytes();
+            }
         }
     }
 }

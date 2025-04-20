@@ -37,6 +37,7 @@ class PlayerState {
         void setState(State state);
         void setJetpacking(bool jetpacking);
         void setReady(bool ready);
+        void setSpeed(float speed);
         void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;

@@ -19,6 +19,7 @@
 #include "command/Ready.hpp"
 #include "command/SetId.hpp"
 #include "command/ConnectPlayer.hpp"
+#include "command/Speed.hpp"
 #include "command/Start.hpp"
 
 
@@ -36,6 +37,8 @@ Client::Client(const std::string &address, int port, bool debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandReady>(p); });
     _commandFactory.registerCommand(PacketType::START,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandStart>(p); });
+    _commandFactory.registerCommand(PacketType::SPEED,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSpeed>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -105,6 +108,14 @@ void Client::sendGamePackets()
         ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
         Packet packet = moveCommand.getPacket();
         this->_socket.sendMessage(packet.getStringData());
+        ClientCommandSpeed speedCommand(currentPlayer->getId(), currentPlayer->getSpeed(),
+            currentPlayer->getState() == PlayerState::State::JETPACK ? 1 : 0);
+        Packet speedPacket = speedCommand.getPacket();
+        this->_socket.sendMessage(speedPacket.getStringData());
+        if (_debug) {
+            packet.printBytes();
+            speedPacket.printBytes();
+        }
     }
 }
 

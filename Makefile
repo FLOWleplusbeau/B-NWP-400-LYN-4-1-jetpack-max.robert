@@ -25,12 +25,14 @@ CLIENT_SRCS		=	client/main.cpp							\
 					common/command/SetId.cpp				\
 					common/command/Ready.cpp				\
 					common/command/Start.cpp				\
+					common/command/Speed.cpp				\
 					client/command/ConnectPlayer.cpp		\
 					client/command/Move.cpp					\
 					client/command/Map.cpp					\
 					client/command/SetId.cpp				\
 					client/command/Ready.cpp				\
 					client/command/Start.cpp				\
+					client/command/Speed.cpp				\
 					common/Socket.cpp						\
 					common/Packet.cpp						\
 					common/PacketArena.cpp					\
@@ -51,11 +53,13 @@ SERVER_SRCS		=	server/main.cpp							\
 					common/command/SetId.cpp				\
 					common/command/Ready.cpp				\
 					common/command/Start.cpp				\
+					common/command/Speed.cpp				\
 					server/command/ConnectPlayer.cpp		\
 					server/command/Move.cpp					\
 					server/command/Map.cpp					\
 					server/command/SetId.cpp				\
 					server/command/Ready.cpp				\
+					server/command/Speed.cpp				\
 					common/Socket.cpp						\
 					common/Packet.cpp						\
 					common/PacketArena.cpp					\
