@@ -11,6 +11,7 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/Window/Keyboard.hpp>
 #include <memory>
 #include <iostream>
 #include <vector>
@@ -55,44 +56,58 @@ void SFML::processEvents(GameState &state) {
     while (_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed)
             _window.close();
-    }
-    switch (state.getState()) {
-        case GameState::LOBBY:
-            processEventsLobby(state);
-            break;
-        case GameState::GAME:
-            processEventsGame(state);
-            break;
-        case GameState::GAMEOVER:
-            processEventsGameOver(state);
-            break;
-    
-    }
-}
-
-void SFML::processEventsLobby(GameState &state) {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
-        std::cout << "Starting game..." << std::endl;
-        state.setState(GameState::GAME);
-    }
-}
-
-void SFML::processEventsGame(GameState &state) {
-    std::weak_ptr<PlayerState> playerState = state.getPlayer(state.getCurrentPlayerId());
-
-    if (playerState.lock() != nullptr) {
-        if (_players.find(playerState.lock()->getId()) != _players.end()) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
-                sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
-                playerState.lock()->setJetpacking(true);
-            } else {
-                playerState.lock()->setJetpacking(false);
-            }
+        switch (state.getState()) {
+            case GameState::LOBBY:
+                processEventsLobby(state, event);
+                break;
+            case GameState::GAME:
+                processEventsGame(state, event);
+                break;
+            case GameState::GAMEOVER:
+                processEventsGameOver(state, event);
+                break;
         }
     }
 }
 
-void SFML::processEventsGameOver(GameState &state) {
+void SFML::processEventsLobby(GameState &state, sf::Event &event) {
+    std::weak_ptr<PlayerState> playerState = state.getPlayer(state.getCurrentPlayerId());
+
+    if (playerState.lock() == nullptr) {
+        return;
+    }
+    if (_players.find(playerState.lock()->getId()) == _players.end()) {
+        return;
+    }
+
+    bool isReady = playerState.lock()->isReady();
+
+    if (event.type == sf::Event::KeyPressed) {
+        if (event.key.code == sf::Keyboard::Space) {
+            playerState.lock()->setReady(!isReady);
+        }
+    }
+}
+
+void SFML::processEventsGame(GameState &state, sf::Event &event) {
+    std::weak_ptr<PlayerState> playerState = state.getPlayer(state.getCurrentPlayerId());
+
+    if (playerState.lock() == nullptr) {
+        return;
+    }
+    if (_players.find(playerState.lock()->getId()) == _players.end()) {
+        return;
+    }
+
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
+        sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
+        playerState.lock()->setJetpacking(true);
+    } else {
+        playerState.lock()->setJetpacking(false);
+    }
+}
+
+void SFML::processEventsGameOver(GameState &state, sf::Event &event) {
     // Implement game over event processing logic here
 }
 
