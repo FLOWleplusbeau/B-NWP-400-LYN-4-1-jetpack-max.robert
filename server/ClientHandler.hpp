@@ -21,6 +21,7 @@ class ClientHandler {
         int getId() const;
         void setId(int id);
         Socket &getSocket();
+        PacketArena &getPacketArena();
         void sendMessage(const std::string &message);
         void disconnect();
     private:

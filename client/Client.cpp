@@ -70,7 +70,7 @@ int Client::runConnection()
 {
     std::chrono::milliseconds interval(50);
     while (1) {
-        // std::this_thread::sleep_for(interval);
+        std::this_thread::sleep_for(interval);
         sendPackets();
         if (this->readConnection() == -1) {
             std::cerr << "Error reading connection." << std::endl;
@@ -112,7 +112,6 @@ void Client::sendLobbyPackets()
         ClientCommandReady command(currentPlayer->getId(), currentPlayer->isReady());
         Packet packet = command.getPacket();
         this->_socket.sendMessage(packet.getStringData());
-        std::cout << "Sending ready packet: " << packet.getStringData() << std::endl;
     }
 }
 void Client::sendGameOverPackets()

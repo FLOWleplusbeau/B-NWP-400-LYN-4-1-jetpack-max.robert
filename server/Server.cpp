@@ -18,6 +18,7 @@
 #include <chrono>
 #include <iostream>
 #include <fstream>
+#include <vector>
 
 Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug),
     _timepoint(std::chrono::high_resolution_clock::now()) {
@@ -157,10 +158,8 @@ void Server::handleSendPackets() {
 }
 
 void Server::handleSendPacketsLobby() {
-    std::cout << "Sending packets to lobby" << std::endl;
     std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
     for (const auto &[player, playerState] : playerList) {
-        std::cout << "Sending packets to player " << player << std::endl;
         if (_clientsList.at(player)) {
             ServerCommandReady readyCommand(player, playerState->isReady());
             Packet packet = readyCommand.getPacket();
@@ -244,12 +243,16 @@ void Server::handleClientMessage(int i) {
         return;
     }
 
-    Packet packet(message);
-    std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
-    if (command) {
-        command->apply(*this);
-    } else {
-        std::cerr << "Error: Unknown command type." << std::endl;
+    _clientsList[i]->getPacketArena().addData(message);
+    std::cout << _clientsList[i]->getPacketArena().getSize() << " bytes in buffer" << std::endl;
+    std::vector<Packet> packets = _clientsList[i]->getPacketArena().getValidPacket();
+    for (auto &packet : packets) {
+        std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
+        if (command) {
+            command->apply(*this);
+        } else {
+            std::cerr << "Error: Unknown command type." << std::endl;
+        }
     }
 }
 
