@@ -27,7 +27,6 @@ SFML::SFML() {
     _background2.setTexture(_backgroundTexture);
     _background2.setTextureRect(textureRect);
     _background2.setScale(1.0f, scaleFactor);
-    _backgroundOffset = 0;
 }
 
 SFML::~SFML() {
@@ -136,12 +135,12 @@ void SFML::updateMap(GameState &state) {
         if (horizontalLength > verticalLength) {
             trap.orientation = HORIZONTAL;
             trap.length = horizontalLength;
-            trap.x = map[i].getX() * TILE_SIZE - _backgroundOffset + (trap.length * TILE_SIZE) / 2.0f;
+            trap.x = map[i].getX() * TILE_SIZE - state.getOffset() + (trap.length * TILE_SIZE) / 2.0f;
             trap.y = map[i].getY() * TILE_SIZE + TILE_SIZE / 2.0f;
         } else {
             trap.orientation = VERTICAL;
             trap.length = verticalLength;
-            trap.x = map[i].getX() * TILE_SIZE - _backgroundOffset + TILE_SIZE / 2.0f;
+            trap.x = map[i].getX() * TILE_SIZE - state.getOffset() + TILE_SIZE / 2.0f;
             trap.y = map[i].getY() * TILE_SIZE + (trap.length * TILE_SIZE) / 2.0f;
         }
         float posX = trap.x - (trap.length * TILE_SIZE) / 2.0f;
@@ -153,7 +152,7 @@ void SFML::updateMap(GameState &state) {
     for (const auto &tile : map) {
         if (tile.getType() != COIN)
             continue;
-        float posX = tile.getX() * TILE_SIZE - _backgroundOffset;
+        float posX = tile.getX() * TILE_SIZE - state.getOffset();
         float posY = tile.getY() * TILE_SIZE;
         if (posX + TILE_SIZE < 0 || posX > 800) {
             continue;
@@ -167,8 +166,7 @@ void SFML::updateMap(GameState &state) {
 }
 
 void SFML::updateBackground(GameState &state) {
-    _backgroundOffset = _backgroundOffset + 200 * state.getDeltaTime();
-    int offsetX = static_cast<int>(_backgroundOffset) % _backgroundTexture.getSize().x;
+    int offsetX = static_cast<int>(state.getOffset()) % _backgroundTexture.getSize().x;
     _background1.setPosition(-offsetX, 0);
     _background2.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
 }

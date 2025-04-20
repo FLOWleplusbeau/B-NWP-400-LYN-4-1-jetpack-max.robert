@@ -25,9 +25,11 @@ class GameState {
         int getCurrentPlayerId() const;
         void setCurrentPlayer(int id);
         float getDeltaTime() const;
+        float getOffset() const;
     private:
         void handleEvents();
         float _dt;
+        float _offset;
         std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
         int _currentPlayerId;
         std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;

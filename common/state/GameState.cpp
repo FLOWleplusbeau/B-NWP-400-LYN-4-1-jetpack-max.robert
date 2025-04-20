@@ -19,6 +19,7 @@ void GameState::update() {
     _dt = elapsedTime.count();
     _timepoint = currentTime;
 
+    _offset += 200 * _dt;
     for (auto &player : _playerList) {
         player.second->update(_dt);
     }
@@ -55,4 +56,8 @@ int GameState::getCurrentPlayerId() const {
 
 float GameState::getDeltaTime() const {
     return _dt;
+}
+
+float GameState::getOffset() const {
+    return _offset;
 }
