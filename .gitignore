@@ -7,3 +7,4 @@ a.out
 .vscode
 .idea
 test_bin*
+*.map
