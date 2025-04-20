@@ -8,17 +8,16 @@
 #ifndef PLAYER_HPP_
     #define PLAYER_HPP_
 
-#define GRAVITY 20
-#define JUMPFORCE 100
+#include <vector>
+#include "../Tile.hpp"
 
-enum Effect {
-    IDLE,
-    RUN,
-    FALL,
-    BLOCKED,
-    STUNED,
-    ON_FIRE
-};
+    #define P_GRAVITY 2000
+    #define P_JUMPFORCE 4000
+    #define P_MAXSPEED 1000
+    #define P_WIDTH 134
+    #define P_HEIGHT 133
+    #define P_SCALE 0.5f
+
 
 class PlayerState {
     public:
@@ -28,20 +27,41 @@ class PlayerState {
         int getId() const;
         void setId(int id);
         void setPosition(int x, int y);
+        void setMap(const std::vector<Tile> &map);
+        enum State {
+            IDLE,
+            RUN,
+            JETPACK,
+            STUNED,
+            DEAD,
+        };
+        void setState(State state);
+        void setJetpacking(bool jetpacking);
         void addSpeed(float speed, float deltaTime);
         int getPositionX() const;
         int getPositionY() const;
         int getWidth() const;
         int getHeight() const;
         int getSpeed() const;
+        State getState() const;
         void move(int dx, int dy);
+        const std::vector<Tile> &getMap() const;
+        void removeTile(int x, int y);
+        struct CollisionInfo {
+            int x;
+            int y;
+            char type;
+        };
+        CollisionInfo getCollision(int xOffset) const;
     private:
         int _id;
-        int _x;
-        int _y;
+        float _x;
+        float _y;
         int _width;
         int _height;
         float _speed;
+        State _state;
+        std::vector<Tile> _map;
 };
 
 

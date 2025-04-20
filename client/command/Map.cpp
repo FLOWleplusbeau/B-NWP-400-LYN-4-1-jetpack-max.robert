@@ -6,7 +6,29 @@
 */
 
 #include "Map.hpp"
+#include <memory>
+#include <iostream>
+#include <vector>
 
 void ClientCommandMap::apply(GameState &g) {
-    return;
+    std::weak_ptr<PlayerState> player = g.getPlayer(g.getCurrentPlayerId());
+    if (player.expired()) {
+        std::cerr << "Player not found." << std::endl;
+        return;
+    }
+
+    int width = getWidth();
+    int height = getHeight();
+    std::string mapContent = getMapContent();
+    std::vector<Tile> map;
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            int index = y * width + x;
+            char type = mapContent[index];
+            if (type == COIN || type == ELECTRIC_TRAP) {
+                map.emplace_back(type, x, y);
+            }
+        }
+    }
+    player.lock()->setMap(map);
 }

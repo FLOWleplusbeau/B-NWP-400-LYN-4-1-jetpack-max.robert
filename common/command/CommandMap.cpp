@@ -7,6 +7,7 @@
 
 #include "CommandMap.hpp"
 #include <cstring>
+#include <iostream>
 
 CommandMap::CommandMap(Packet &packet) {
     _width = packet.readInt();
@@ -45,8 +46,8 @@ Packet CommandMap::getPacket() const {
     Packet packet;
 
     packet.writeInt(static_cast<int>(PacketType::MAP));
-
     int payloadSize = sizeof(int) * 3 + _mapContent.size();
+    std::cout << "Payload size: " << payloadSize << std::endl;
     packet.writeInt(payloadSize);
     packet.writeInt(_width);
     packet.writeInt(_height);

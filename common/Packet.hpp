@@ -15,7 +15,8 @@ enum class PacketType {
     SET_ID = 1,
     CONNECT_PLAYER = 2,
     MOVE = 3,
-    MAP = 4
+    MAP = 4,
+    MAX = 5
 };
 
 class Packet {

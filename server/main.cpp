@@ -24,7 +24,7 @@ int main(int ac, char **av) {
         return 84;
     }
     int port = -1;
-    std::string mapFile;
+    std::string mapPath;
     bool debugMode = false;
 
     for (int i = 1; i < ac; ++i) {
@@ -32,7 +32,7 @@ int main(int ac, char **av) {
             port = std::atoi(av[i + 1]);
             i++;
         } else if (strcmp(av[i], "-m") == 0 && i + 1 < ac) {
-            mapFile = av[i + 1];
+            mapPath = av[i + 1];
             i++;
         } else if (strcmp(av[i], "-d") == 0) {
             debugMode = true;
@@ -41,14 +41,14 @@ int main(int ac, char **av) {
             return 84;
         }
     }
-    if (port <= 0 || mapFile.empty()) {
+    if (port <= 0 || mapPath.empty()) {
         printUsage(av[0]);
         return 84;
     }
     try {
-        Server server(port);
+        Server server(port, mapPath, debugMode);
         if (debugMode)
-            std::cout << "Starting server in debug mode on port " << port << " with map " << mapFile << std::endl;
+            std::cout << "Starting server in debug mode on port " << port << " with map " << mapPath << std::endl;
         server.serverLoop();
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;

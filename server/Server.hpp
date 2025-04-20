@@ -12,20 +12,20 @@
     #include <poll.h>
     #include <netinet/in.h>
     #include <arpa/inet.h>
+    #include <vector>
     #include "../common/Socket.hpp"
     #include "ClientHandler.hpp"
     #include "../common/CommandFactory.hpp"
     #include "../common/PacketArena.hpp"
     #include "../common/state/GameState.hpp"
+    #include "../common/Tile.hpp"
     #define MAX_CLIENT 5
-    #define COIN 'c'
-    #define ELECTRIC_TRAP 'e'
 
 class ServerCommand;
 
 class Server {
     public:
-        Server(int port, std::string map);
+        Server(int port, std::string map, bool debug);
         ~Server();
         int addClient(int clientFd);
         void removeClient(int index);
@@ -37,17 +37,22 @@ class Server {
     private:
         void handleConnections();
         void handleNewConnection();
-        void handleClientMessage(int i);
-    private:
+        void handleClientMessage(int index);
+        void loadMap(const std::string &mapPath);
+        void printMap();
         Socket                                                  _socket;
-        int                                                     _index;
-        struct pollfd                                           _fds[MAX_CLIENT + 1];
         struct sockaddr_in                                      _addr;
         std::array<std::unique_ptr<ClientHandler>, MAX_CLIENT>  _clientsList;
         int                                                     _nbClients;
         CommandFactory<ServerCommand>                           _commandFactory;
         PacketArena                                             _packetArena;
         GameState                                               _gameState;
+        std::string                                             _mapPath;
+        bool                                                    _debug;
+        std::vector<Tile>                                       _map;
+        int                                                     _mapWidth;
+        int                                                     _mapHeight;
+        std::string                                             _mapBuffer;
 };
 
 #endif //BS_SERVER_HPP

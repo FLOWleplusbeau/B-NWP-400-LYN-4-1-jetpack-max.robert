@@ -8,17 +8,22 @@
 #include "PlayerState.hpp"
 #include <cstdio>
 
-PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y), _height(40), _width(20), _speed(0) {}
+PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
+    _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0),
+    _state(IDLE) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
 
-    _speed += GRAVITY * deltaTime;
-    if (_speed > 10)
-        _speed = 10;
-    if (_speed < -10)
-        _speed = -10;
-    _y += _speed;
+    if (_state == JETPACK) {
+        _speed -= P_JUMPFORCE * deltaTime;
+    }
+    _speed += P_GRAVITY * deltaTime;
+    if (_speed > P_MAXSPEED)
+        _speed = P_MAXSPEED;
+    if (_speed < -P_MAXSPEED)
+        _speed = -P_MAXSPEED;
+    _y += _speed * deltaTime;
     if (_y > 600 - _height){
         _y = 600 - _height;
         _speed = 0;
@@ -44,6 +49,28 @@ void PlayerState::addSpeed(float speed, float deltaTime) {
     _speed += -speed * deltaTime;
 }
 
+void PlayerState::setMap(const std::vector<Tile> &map) {
+    _map = map;
+}
+
+void PlayerState::setJetpacking(bool jetpacking) {
+    if (_state == DEAD || _state == STUNED)
+        return;
+    if (jetpacking) {
+        _state = JETPACK;
+    } else {
+        _state = RUN;
+    }
+}
+
+void PlayerState::setState(State state) {
+    _state = state;
+}
+
+const std::vector<Tile> &PlayerState::getMap() const {
+    return _map;
+}
+
 int PlayerState::getPositionX() const {
     return _x;
 }
@@ -64,7 +91,40 @@ int PlayerState::getHeight() const {
     return _height;
 }
 
+PlayerState::State PlayerState::getState() const {
+    return _state;
+}
+
 void PlayerState::move(int dx, int dy) {
     _x += dx;
     _y += dy;
+}
+
+void PlayerState::removeTile(int x, int y) {
+    for (auto it = _map.begin(); it != _map.end(); ++it) {
+        if (it->getX() == x && it->getY() == y) {
+            _map.erase(it);
+            return;
+        }
+    }
+}
+
+PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {
+    for (auto &tile : _map) {
+        float tx = tile.getX() * TILE_SIZE - xOffset;
+        float ty = tile.getY() * TILE_SIZE;
+        if (_x + _width > tx  && _x < tx + TILE_SIZE &&
+            _y + _height > ty  && _y < ty + TILE_SIZE) {
+            CollisionInfo info;
+            info.x = tile.getX();
+            info.y = tile.getY();
+            info.type = tile.getType();
+            return info;
+        }
+    }
+    CollisionInfo info;
+    info.x = -1;
+    info.y = -1;
+    info.type = 0;
+    return info;
 }

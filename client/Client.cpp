@@ -14,12 +14,13 @@
 #include "../common/Packet.hpp"
 #include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
+#include "command/Map.hpp"
 #include "command/Move.hpp"
 #include "command/SetId.hpp"
 #include "command/ConnectPlayer.hpp"
 
 
-Client::Client(const std::string &address, int port)
+Client::Client(const std::string &address, int port, bool debug)
 {
     _commandFactory.registerCommand(PacketType::MOVE,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });
@@ -27,6 +28,8 @@ Client::Client(const std::string &address, int port)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSetId>(p); });
     _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::MAP,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMap>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -68,26 +71,28 @@ int Client::runConnection()
         std::shared_ptr<PlayerState> currentPlayer = this->_gameState.getPlayer(_gameState.getCurrentPlayerId());
         if (currentPlayer) {
             ClientCommandMove moveCommand(currentPlayer->getId(), currentPlayer->getPositionX(), currentPlayer->getPositionY());
-            std::cout << "Current Player: " << currentPlayer->getId() << "Pos: " << currentPlayer->getPositionX() << " " << currentPlayer->getPositionY() << std::endl;
             Packet packet = moveCommand.getPacket();
             this->_socket.sendMessage(packet.getStringData());
         }
-        std::string message = this->_socket.receive();
-        if (message.empty()) {
-            std::cerr << "Server closed the connection." << std::endl;
-            break;
-        }
-        this->_packetArena.addData(message);
-        std::vector<Packet> packets = this->_packetArena.getValidPacket();
-        for (Packet &packet : packets) {
-            std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
-
-            if (command) {
-                command->apply(this->_gameState);
-            } else {
-                std::cerr << "Unknown command type." << std::endl;
+        if (this->_socket.isReadable(0)) {
+            std::string message = this->_socket.receive();
+            if (message.empty()) {
+                std::cerr << "Server closed the connection." << std::endl;
+                break;
             }
-            packet.printBytes();
+            this->_packetArena.addData(message);
+            std::vector<Packet> packets = this->_packetArena.getValidPacket();
+            for (Packet &packet : packets) {
+                std::unique_ptr<ClientCommand> command = _commandFactory.createCommand(packet);
+
+                if (command) {
+                    command->apply(this->_gameState);
+                } else {
+                    std::cerr << "Unknown command type." << std::endl;
+                }
+                if (_debug)
+                    packet.printBytes();
+            }
         }
     }
     return 0;

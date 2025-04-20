@@ -17,7 +17,7 @@
 
 class Client {
     public:
-        Client(const std::string &address, int port);
+        Client(const std::string &address, int port, bool debug);
         ~Client();
         int run();
         int runConnection();
@@ -29,6 +29,7 @@ class Client {
         GameState _gameState;
         CommandFactory<ClientCommand> _commandFactory;
         PacketArena _packetArena;
+        bool _debug;
 };
 
 

@@ -14,6 +14,9 @@ CLIENT_SRCS		=	client/main.cpp							\
 					client/Client.cpp						\
 					client/graphics/SFML.cpp				\
 					client/graphics/PlayerGraphic.cpp		\
+					client/graphics/CoinGraphic.cpp			\
+					client/graphics/TrapGraphic.cpp			\
+					common/Tile.cpp							\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \
@@ -35,6 +38,7 @@ SERVER_NAME 	=	jetpack_server
 SERVER_SRCS		=	server/main.cpp							\
 					server/Server.cpp						\
 					server/ClientHandler.cpp				\
+					common/Tile.cpp							\
 					common/state/GameState.cpp				\
 					common/state/PlayerState.cpp			\
 					common/command/CommandConnectPlayer.cpp \

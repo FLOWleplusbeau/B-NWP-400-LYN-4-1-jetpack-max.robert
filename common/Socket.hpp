@@ -26,6 +26,7 @@ class Socket {
         std::string receive(size_t bufferSize = 1024);
         void sendMessage(const std::string &message);
         void closeSocket();
+        bool isReadable(int timeout = 0) const;
     private:
         int _fd = -1;
         sockaddr_in addr{};

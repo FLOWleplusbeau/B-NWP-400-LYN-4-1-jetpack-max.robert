@@ -25,12 +25,25 @@ class GameState {
         int getCurrentPlayerId() const;
         void setCurrentPlayer(int id);
         float getDeltaTime() const;
+        float getOffset() const;
+        enum State {
+            LOBBY,
+            GAME,
+            GAMEOVER,
+        };
+        void setState(State state);
+        State getState() const;
     private:
-        void handleEvents();
-        std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
-        int _currentPlayerId;
+        void updateGame();
+        void updateLobby();
+        void updateGameOver(); 
+        void updateDeltaTime();
         float _dt;
-        std::chrono::time_point<std::chrono::high_resolution_clock> lastTime;
+        float _offset;
+        std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
+        int _currentPlayerId;
+        std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;
+        State _state;
 };
 
 #endif /* !GAME_HPP_ */
