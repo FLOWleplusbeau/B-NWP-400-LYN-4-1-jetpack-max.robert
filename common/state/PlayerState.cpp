@@ -121,22 +121,29 @@ void PlayerState::removeTile(int x, int y) {
     }
 }
 
+#include <iostream>
+
 PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {
-    for (auto &tile : _map) {
+    CollisionInfo info = { -1, -1, 0 };
+    std::cout << "Player: " << _x << ", " << _y << std::endl;
+    std::cout << "Player: " << _x + _width << ", " << _y + _height << std::endl;
+
+    for (const auto &tile : _map) {
+        std::cout << "Tile bi: " << tile.getX() << ", " << tile.getY() << std::endl;
         float tx = tile.getX() * TILE_SIZE - xOffset;
         float ty = tile.getY() * TILE_SIZE;
-        if (_x + _width > tx  && _x < tx + TILE_SIZE &&
-            _y + _height > ty  && _y < ty + TILE_SIZE) {
-            CollisionInfo info;
+        float tileRight = tx + TILE_SIZE;
+        float tileBottom = ty + TILE_SIZE;
+        std::cout << "Tile: " << tx << ", " << ty << std::endl;
+        std::cout << "Tile: " << tileRight << ", " << tileBottom << std::endl;
+        if (_x < tileRight && _x + _width > tx &&
+            _y < tileBottom && _y + _height > ty) {
             info.x = tile.getX();
             info.y = tile.getY();
             info.type = tile.getType();
-            return info;
+            break;
         }
     }
-    CollisionInfo info;
-    info.x = -1;
-    info.y = -1;
-    info.type = 0;
+
     return info;
 }
