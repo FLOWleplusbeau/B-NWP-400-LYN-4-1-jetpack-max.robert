@@ -18,13 +18,6 @@
     #define P_HEIGHT 133
     #define P_SCALE 0.5f
 
-enum State {
-    IDLE,
-    RUN,
-    JETPACK,
-    STUNED,
-    DEAD,
-};
 
 class PlayerState {
     public:
@@ -35,6 +28,13 @@ class PlayerState {
         void setId(int id);
         void setPosition(int x, int y);
         void setMap(const std::vector<Tile> &map);
+        enum State {
+            IDLE,
+            RUN,
+            JETPACK,
+            STUNED,
+            DEAD,
+        };
         void setState(State state);
         void setJetpacking(bool jetpacking);
         void addSpeed(float speed, float deltaTime);
@@ -44,8 +44,9 @@ class PlayerState {
         int getHeight() const;
         int getSpeed() const;
         State getState() const;
-        const std::vector<Tile> &getMap() const;
         void move(int dx, int dy);
+        const std::vector<Tile> &getMap() const;
+        void removeTile(int x, int y);
         struct CollisionInfo {
             int x;
             int y;

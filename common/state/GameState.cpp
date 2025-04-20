@@ -10,19 +10,46 @@
 #include <chrono>
 #include <unordered_map>
 
-GameState::GameState(): _dt(0), _timepoint(std::chrono::high_resolution_clock::now()), _currentPlayerId(-1) {}
+GameState::GameState(): _dt(0), _timepoint(std::chrono::high_resolution_clock::now()), _currentPlayerId(-1),
+    _state(LOBBY) {}
 GameState::~GameState() {}
 
 void GameState::update() {
+    updateDeltaTime();
+
+    switch (_state) {
+        case GAME:
+            updateGame();
+            break;
+        case LOBBY:
+            updateLobby();
+            break;
+        case GAMEOVER:
+            updateGameOver();
+            break;
+    }
+}
+
+void GameState::updateDeltaTime() {
     auto currentTime = std::chrono::high_resolution_clock::now();
     std::chrono::duration<float> elapsedTime = currentTime - _timepoint;
     _dt = elapsedTime.count();
     _timepoint = currentTime;
+}
 
+void GameState::updateGame() {
     _offset += 200 * _dt;
     for (auto &player : _playerList) {
         player.second->update(_dt);
     }
+}
+
+void GameState::updateLobby() {
+    return;
+}
+
+void GameState::updateGameOver() {
+    return;
 }
 
 int GameState::addPlayer(int id) {
@@ -60,4 +87,20 @@ float GameState::getDeltaTime() const {
 
 float GameState::getOffset() const {
     return _offset;
+}
+
+void GameState::setState(State state) {
+    switch (state) {
+        case GAME:
+            _state = GAME;
+            _offset = 0;
+            break;
+        default:
+            _state = state;
+            break;
+    }
+}
+
+GameState::State GameState::getState() const {
+    return _state;
 }

@@ -91,13 +91,22 @@ int PlayerState::getHeight() const {
     return _height;
 }
 
-State PlayerState::getState() const {
+PlayerState::State PlayerState::getState() const {
     return _state;
 }
 
 void PlayerState::move(int dx, int dy) {
     _x += dx;
     _y += dy;
+}
+
+void PlayerState::removeTile(int x, int y) {
+    for (auto it = _map.begin(); it != _map.end(); ++it) {
+        if (it->getX() == x && it->getY() == y) {
+            _map.erase(it);
+            return;
+        }
+    }
 }
 
 PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {

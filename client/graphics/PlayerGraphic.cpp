@@ -35,9 +35,9 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
     static float timer = 0.0f;
     static int currentFrame = 0;
     static int animationRow = 0;
-    State state = pState->getState();
+    PlayerState::State state = pState->getState();
     switch (state) {
-        case JETPACK:
+        case PlayerState::JETPACK:
             animationRow = 1;
             break;
         default:
