@@ -130,6 +130,7 @@ void Server::serverLoop() {
 
     while (1) {
         this->handleConnections();
+        this->_gameState.update();
         auto now = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double> elapsed = now - start;
         if (elapsed.count() > 0.01) {
