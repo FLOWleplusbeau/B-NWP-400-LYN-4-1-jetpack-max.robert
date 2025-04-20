@@ -29,3 +29,7 @@ void ClientHandler::sendMessage(const std::string &message) {
 void ClientHandler::disconnect() {
     this->_socket.closeSocket();
 }
+
+PacketArena &ClientHandler::getPacketArena() {
+    return this->_packetArena;
+}

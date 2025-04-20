@@ -9,7 +9,7 @@
     #define CONNECTPLAYERCOMMAND_HPP_
 
 #include "ClientCommand.hpp"
-#include "../../common/command/CommandConnectPlayer.hpp"
+#include "../../common/command/ConnectPlayer.hpp"
 
 class ClientCommandConnectPlayer : public CommandConnectPlayer, public ClientCommand {
     public:

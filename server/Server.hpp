@@ -38,6 +38,10 @@ class Server {
         void handleConnections();
         void handleNewConnection();
         void handleClientMessage(int index);
+        void handleSendPackets();
+        void handleSendPacketsLobby();
+        void handleSendPacketsGame();
+        void handleSendPacketsEnd();
         void loadMap(const std::string &mapPath);
         void printMap();
         Socket                                                  _socket;
@@ -53,6 +57,7 @@ class Server {
         int                                                     _mapWidth;
         int                                                     _mapHeight;
         std::string                                             _mapBuffer;
+        std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
 };
 
 #endif //BS_SERVER_HPP

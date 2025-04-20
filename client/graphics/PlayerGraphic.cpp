@@ -20,6 +20,7 @@ PlayerGraphic::PlayerGraphic() {
     _sprite.setTextureRect(sf::IntRect(0, 0, P_WIDTH, P_HEIGHT));
     _sprite.setScale(P_SCALE, P_SCALE);
     _sprite.setColor(sf::Color(255, 255, 255, 255));
+    _ready = false;
 }
 
 PlayerGraphic::~PlayerGraphic() {};
@@ -54,6 +55,7 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
         animationRow * P_HEIGHT,
         P_WIDTH, P_HEIGHT
     ));
+    _ready = pState->isReady();
 }
 
 void PlayerGraphic::draw(sf::RenderWindow &window, bool debug)
@@ -69,4 +71,9 @@ void PlayerGraphic::draw(sf::RenderWindow &window, bool debug)
             window.draw(outline);
         }
         window.draw(_sprite);
+}
+
+bool PlayerGraphic::isReady() const
+{
+    return _ready;
 }

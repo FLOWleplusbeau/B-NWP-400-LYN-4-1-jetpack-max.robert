@@ -22,9 +22,11 @@ class PlayerGraphic {
         ~PlayerGraphic();
         void update(std::shared_ptr<PlayerState>, float deltaTime);
         void draw(sf::RenderWindow &window, bool debug = false);
+        bool isReady() const;
     private:
         sf::Texture _texture;
         sf::Sprite _sprite;
+        bool _ready;
 };
 
 #endif /* !GRAPHICS_PLAYER_HPP_ */

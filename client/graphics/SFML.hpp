@@ -16,6 +16,7 @@
 #include "TrapGraphic.hpp"
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Window/Event.hpp>
 #include <memory>
 #include <unordered_map>
 
@@ -31,9 +32,9 @@ class SFML {
         void renderGame();
         void renderLobby();
         void renderGameOver();
-        void processEventsLobby(GameState &state);
-        void processEventsGame(GameState &state);
-        void processEventsGameOver(GameState &state);
+        void processEventsLobby(GameState &state, sf::Event &event);
+        void processEventsGame(GameState &state, sf::Event &event);
+        void processEventsGameOver(GameState &state, sf::Event &event);
         void createPlayer(std::shared_ptr<PlayerState> playerState);
         void updatePlayers(GameState &state);
         void updateMap(GameState &state);

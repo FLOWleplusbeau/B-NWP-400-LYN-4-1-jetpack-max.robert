@@ -10,6 +10,7 @@
 
     #include <netinet/in.h>
     #include "../common/Socket.hpp"
+    #include "../common/PacketArena.hpp"
 
 class Server;
 
@@ -20,11 +21,13 @@ class ClientHandler {
         int getId() const;
         void setId(int id);
         Socket &getSocket();
+        PacketArena &getPacketArena();
         void sendMessage(const std::string &message);
         void disconnect();
     private:
         int _id;
         Socket _socket;
+        PacketArena _packetArena;
         struct sockaddr_in _addr;
 };
 

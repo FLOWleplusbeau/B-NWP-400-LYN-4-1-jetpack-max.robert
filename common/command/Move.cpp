@@ -5,7 +5,7 @@
 ** CommandMove
 */
 
-#include "CommandMove.hpp"
+#include "Move.hpp"
 
 CommandMove::CommandMove(Packet &packet) {
     this->_id = packet.readInt();

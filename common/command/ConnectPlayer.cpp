@@ -5,7 +5,7 @@
 ** CommandConnectPlayer.
 */
 
-#include "CommandConnectPlayer.hpp"
+#include "ConnectPlayer.hpp"
 
 CommandConnectPlayer::CommandConnectPlayer(Packet &packet) {
     _id = packet.readInt();

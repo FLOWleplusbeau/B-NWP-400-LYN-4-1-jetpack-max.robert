@@ -9,7 +9,7 @@
     #define SETIDCOMMAND_HPP_
 
 #include "ClientCommand.hpp"
-#include "../../common/command/CommandSetId.hpp"
+#include "../../common/command/SetId.hpp"
 
 class ClientCommandSetId : public ClientCommand, public CommandSetId {
     public:

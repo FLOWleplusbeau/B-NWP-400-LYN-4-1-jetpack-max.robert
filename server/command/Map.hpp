@@ -9,7 +9,7 @@
     #define SERVERCOMMANDMAP_HPP_
 
 #include "ServerCommand.hpp"
-#include "../../common/command/CommandMap.hpp"
+#include "../../common/command/Map.hpp"
 
 class ServerCommandMap : public ServerCommand, public CommandMap {
     public:
