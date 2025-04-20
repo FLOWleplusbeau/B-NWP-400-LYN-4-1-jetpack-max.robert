@@ -8,7 +8,9 @@
 #include "SFML.hpp"
 #include "../../common/state/GameState.hpp"
 #include "../../common/state/PlayerState.hpp"
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Text.hpp>
 #include <memory>
 #include <iostream>
 #include <vector>
@@ -17,6 +19,10 @@ SFML::SFML() {
     _window.create(sf::VideoMode(800, 600), "Jetpack");
     if (!_backgroundTexture.loadFromFile("client/assets/background.png")) {
        throw std::runtime_error("Failed to load background texture");
+    }
+    if (!_font.loadFromFile("client/assets/jetpack_font.ttf")) {
+        std::cerr << "Failed to load font" << std::endl;
+        return;
     }
     sf::Vector2u textureSize = _backgroundTexture.getSize();
     sf::IntRect textureRect(0, 0, textureSize.x, textureSize.y);
@@ -36,33 +42,58 @@ SFML::~SFML() {
 
 void SFML::run(GameState &state) {
     while (_window.isOpen()) {
-        processEvents(state, state.getDeltaTime());
+        processEvents(state);
         state.update();
         update(state);
-        render();
+        render(state.getState());
     }
 }
 
-void SFML::processEvents(GameState &state, float deltaTime) {
+void SFML::processEvents(GameState &state) {
     sf::Event event;
-    std::shared_ptr<PlayerState> playerState = state.getPlayer(state.getCurrentPlayerId());
 
     while (_window.pollEvent(event)) {
         if (event.type == sf::Event::Closed)
             _window.close();
-        if (!playerState)
-            continue;
     }
-    if (playerState) {
-        if (_players.find(playerState->getId()) != _players.end()) {
+    switch (state.getState()) {
+        case GameState::LOBBY:
+            processEventsLobby(state);
+            break;
+        case GameState::GAME:
+            processEventsGame(state);
+            break;
+        case GameState::GAMEOVER:
+            processEventsGameOver(state);
+            break;
+    
+    }
+}
+
+void SFML::processEventsLobby(GameState &state) {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
+        std::cout << "Starting game..." << std::endl;
+        state.setState(GameState::GAME);
+    }
+}
+
+void SFML::processEventsGame(GameState &state) {
+    std::weak_ptr<PlayerState> playerState = state.getPlayer(state.getCurrentPlayerId());
+
+    if (playerState.lock() != nullptr) {
+        if (_players.find(playerState.lock()->getId()) != _players.end()) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space) ||
                 sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
-                playerState->setJetpacking(true);
+                playerState.lock()->setJetpacking(true);
             } else {
-                playerState->setJetpacking(false);
+                playerState.lock()->setJetpacking(false);
             }
         }
     }
+}
+
+void SFML::processEventsGameOver(GameState &state) {
+    // Implement game over event processing logic here
 }
 
 void SFML::update(GameState &state) {
@@ -171,8 +202,23 @@ void SFML::updateBackground(GameState &state) {
     _background2.setPosition(_backgroundTexture.getSize().x - offsetX, 0);
 }
 
-void SFML::render() {
+void SFML::render(GameState::State condition) {
     _window.clear(sf::Color::Black);
+    switch (condition) {
+        case GameState::LOBBY:
+            renderLobby();
+            break;
+        case GameState::GAME:
+            renderGame();
+            break;
+        case GameState::GAMEOVER:
+            renderGameOver();
+            break;
+    }
+    _window.display();
+}
+
+void SFML::renderGame() {
     _window.draw(_background1);
     _window.draw(_background2);
     for (const auto &sprite : _mapSprites) {
@@ -184,5 +230,18 @@ void SFML::render() {
     for (auto &playerPair : _players) {
         playerPair.second->draw(_window);
     }
-    _window.display();
+}
+
+void SFML::renderLobby() {
+    sf::Text text;
+    text.setFont(_font);
+    text.setString("Lobby");
+    text.setCharacterSize(50);
+    text.setFillColor(sf::Color::White);
+    text.setPosition(350, 250);
+    _window.draw(text);
+}
+
+void SFML::renderGameOver() {
+    // Implement game over rendering logic here
 }

@@ -14,6 +14,7 @@
 #include <SFML/Graphics.hpp>
 #include "CoinGraphic.hpp"
 #include "TrapGraphic.hpp"
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <memory>
 #include <unordered_map>
@@ -23,15 +24,22 @@ class SFML {
         SFML();
         ~SFML();
         void run(GameState &state);
-        void processEvents(GameState &state, float deltaTime);
+        void processEvents(GameState &state);
         void update(GameState &state);
-        void render();
+        void render(GameState::State condition);
     private:
+        void renderGame();
+        void renderLobby();
+        void renderGameOver();
+        void processEventsLobby(GameState &state);
+        void processEventsGame(GameState &state);
+        void processEventsGameOver(GameState &state);
         void createPlayer(std::shared_ptr<PlayerState> playerState);
         void updatePlayers(GameState &state);
         void updateMap(GameState &state);
         void updateBackground(GameState &state);
         sf::RenderWindow                _window;
+        sf::Font                        _font;
         std::unordered_map<int, std::unique_ptr<PlayerGraphic>> _players;
         sf::Texture                     _backgroundTexture;
         sf::Sprite                      _background1;
