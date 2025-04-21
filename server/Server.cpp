@@ -10,6 +10,7 @@
 #include "../common/Socket.hpp"
 #include "../common/Packet.hpp"
 #include "../common/command/Start.hpp"
+#include "../common/command/Coin.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -20,6 +21,7 @@
 #include <chrono>
 #include <iostream>
 #include <fstream>
+#include <memory>
 #include <vector>
 
 Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(debug),
@@ -60,10 +62,10 @@ void Server::loadMap(const std::string &mapPath) {
         for (size_t j = 0; j < line.size(); ++j) {
             switch (line[j]) {
                 case COIN:
-                    _map.emplace_back(line[j], i, j);
+                    _map.emplace_back(line[j], j, i);
                     break;
                 case ELECTRIC_TRAP:
-                    _map.emplace_back(line[j], i, j);
+                    _map.emplace_back(line[j], j, i);
                     break;
                 default:
                     break;
@@ -188,7 +190,6 @@ void Server::handleSendPacketsLobby() {
 }
 
 void Server::handleSendPacketsGame() {
-
     std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
@@ -199,9 +200,32 @@ void Server::handleSendPacketsGame() {
                 playerState->getState() == PlayerState::State::JETPACK ? 1 : 0);
             Packet speedPacket = speedCommand.getPacket();
             this->broadcastMessageExlude(speedPacket.getStringData(), player);
+
             if (_debug) {
                 packet.printBytes();
                 speedPacket.printBytes();
+            }
+
+            PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
+            switch (collision.type) {
+                case COIN: {
+                    std::cout << "Player " << player << " collected a coin!" << std::endl;
+                    CommandCoin coinCommand(player, collision.x, collision.y);
+                    Packet coinPacket = coinCommand.getPacket();
+
+                    playerState->addCoin();
+                    playerState->removeTile(collision.x, collision.y);
+                    this->broadcastMessage(coinPacket.getStringData());
+                    if (_debug)
+                        coinPacket.printBytes();
+                    break;
+                }
+                case ELECTRIC_TRAP: {
+                    std::cout << "Player " << player << " hit an electric trap!" << std::endl;
+                    break;
+                }
+                default:
+                    break;
             }
         }
     }
@@ -255,10 +279,15 @@ void Server::handleNewConnection() {
     this->broadcastMessage(packet.getStringData());
 
     this->_gameState.addPlayer(client_index);
+    std::weak_ptr<PlayerState> player = _gameState.getPlayer(client_index);
 
     CommandMap mapCommand(_mapWidth, _mapHeight, _mapBuffer);
     Packet mapPacket = mapCommand.getPacket();
     _clientsList[client_index]->sendMessage(mapPacket.getStringData());
+    if (player.expired()) {
+        return;
+    }
+    player.lock()->setMap(_map);
 }
 
 void Server::handleClientMessage(int i) {

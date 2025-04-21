@@ -53,7 +53,7 @@ void GameState::updateGameOver() {
 }
 
 int GameState::addPlayer(int id) {
-    _playerList[id] = std::make_shared<PlayerState>(id, 0, 0);
+    _playerList[id] = std::make_shared<PlayerState>(id, 100, 600);
     return id;
 }
 

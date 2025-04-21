@@ -19,6 +19,7 @@ enum class PacketType {
     START = 5,
     MOVE = 6,
     SPEED = 7,
+    COLLECT_COIN = 8,
     MAP = 9,
     MAX = 10,
 };

@@ -10,7 +10,7 @@
 
 PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
     _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0),
-    _state(RUN) {}
+    _nbCoins(0), _state(RUN) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
@@ -99,6 +99,10 @@ int PlayerState::getHeight() const {
     return _height;
 }
 
+int PlayerState::getCoins() const {
+    return _nbCoins;
+}
+
 PlayerState::State PlayerState::getState() const {
     return _state;
 }
@@ -112,6 +116,10 @@ void PlayerState::move(int dx, int dy) {
     _y += dy;
 }
 
+void PlayerState::addCoin() {
+    _nbCoins++;
+}
+
 void PlayerState::removeTile(int x, int y) {
     for (auto it = _map.begin(); it != _map.end(); ++it) {
         if (it->getX() == x && it->getY() == y) {
@@ -122,21 +130,21 @@ void PlayerState::removeTile(int x, int y) {
 }
 
 PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {
-    for (auto &tile : _map) {
+    CollisionInfo info = { -1, -1, 0 };
+
+    for (const auto &tile : _map) {
         float tx = tile.getX() * TILE_SIZE - xOffset;
         float ty = tile.getY() * TILE_SIZE;
-        if (_x + _width > tx  && _x < tx + TILE_SIZE &&
-            _y + _height > ty  && _y < ty + TILE_SIZE) {
-            CollisionInfo info;
+        float tileRight = tx + TILE_SIZE;
+        float tileBottom = ty + TILE_SIZE;
+        if (_x < tileRight && _x + _width > tx &&
+            _y < tileBottom && _y + _height > ty) {
             info.x = tile.getX();
             info.y = tile.getY();
             info.type = tile.getType();
-            return info;
+            break;
         }
     }
-    CollisionInfo info;
-    info.x = -1;
-    info.y = -1;
-    info.type = 0;
+
     return info;
 }

@@ -144,9 +144,9 @@ void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
 void SFML::updateMap(GameState &state) {
     std::weak_ptr<PlayerState> currentPlayer = state.getPlayer(state.getCurrentPlayerId());
     if (currentPlayer.expired()) {
-        std::cerr << "Current player not found." << std::endl;
         return;
     }
+
     const float tilesize = static_cast<float>(TILE_SIZE);
     std::vector<Tile> map = currentPlayer.lock()->getMap();
     _mapSprites.clear();
@@ -244,6 +244,19 @@ void SFML::renderGame() {
     }
     for (auto &playerPair : _players) {
         playerPair.second->draw(_window);
+    }
+    int offsetY = 0;
+    for (auto &playerPair : _players) {
+        sf::Text coins;
+        std::string str = "Player " + std::to_string(playerPair.first) +
+            " Coins: " + std::to_string(playerPair.second->getCoins());
+        coins.setString(str);
+        coins.setFont(_font);
+        coins.setCharacterSize(30);
+        coins.setFillColor(sf::Color::White);
+        coins.setPosition(0, offsetY);
+        _window.draw(coins);
+        offsetY += 40;
     }
 }
 

@@ -56,6 +56,7 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
         P_WIDTH, P_HEIGHT
     ));
     _ready = pState->isReady();
+    _nbCoins = pState->getCoins();
 }
 
 void PlayerGraphic::draw(sf::RenderWindow &window, bool debug)
@@ -76,4 +77,9 @@ void PlayerGraphic::draw(sf::RenderWindow &window, bool debug)
 bool PlayerGraphic::isReady() const
 {
     return _ready;
+}
+
+int PlayerGraphic::getCoins() const
+{
+    return _nbCoins;
 }
