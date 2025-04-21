@@ -215,7 +215,7 @@ void Server::handleSendPacketsGame() {
 
                     playerState->addCoin();
                     playerState->removeTile(collision.x, collision.y);
-                    this->broadcastMessageExlude(coinPacket.getStringData(), player);
+                    this->broadcastMessage(coinPacket.getStringData());
                     if (_debug)
                         coinPacket.printBytes();
                     break;
