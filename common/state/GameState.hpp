@@ -38,8 +38,8 @@ class GameState {
         void updateLobby();
         void updateGameOver(); 
         void updateDeltaTime();
-        float _dt;
-        float _offset;
+        double _dt;
+        double _offset;
         std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
         int _currentPlayerId;
         std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;

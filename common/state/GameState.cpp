@@ -8,6 +8,7 @@
 #include "GameState.hpp"
 #include "PlayerState.hpp"
 #include <chrono>
+#include <iostream>
 #include <unordered_map>
 
 GameState::GameState(): _dt(0), _timepoint(std::chrono::high_resolution_clock::now()), _currentPlayerId(-1),
@@ -39,6 +40,7 @@ void GameState::updateDeltaTime() {
 
 void GameState::updateGame() {
     _offset += 200 * _dt;
+    std::cout << _offset << std::endl;
     for (auto &player : _playerList) {
         player.second->update(_dt);
     }
