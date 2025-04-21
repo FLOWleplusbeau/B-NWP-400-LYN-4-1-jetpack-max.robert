@@ -10,6 +10,7 @@
 #include "../common/Socket.hpp"
 #include "../common/Packet.hpp"
 #include "../common/command/Start.hpp"
+#include "../common/command/Coin.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -207,12 +208,22 @@ void Server::handleSendPacketsGame() {
 
             PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
             switch (collision.type) {
-                case COIN:
+                case COIN: {
                     std::cout << "Player " << player << " collected a coin!" << std::endl;
+                    CommandCoin coinCommand(player, collision.x, collision.y);
+                    Packet coinPacket = coinCommand.getPacket();
+
+                    playerState->addCoin();
+                    playerState->removeTile(collision.x, collision.y);
+                    this->broadcastMessageExlude(coinPacket.getStringData(), player);
+                    if (_debug)
+                        coinPacket.printBytes();
                     break;
-                case ELECTRIC_TRAP:
+                }
+                case ELECTRIC_TRAP: {
                     std::cout << "Player " << player << " hit an electric trap!" << std::endl;
                     break;
+                }
                 default:
                     break;
             }

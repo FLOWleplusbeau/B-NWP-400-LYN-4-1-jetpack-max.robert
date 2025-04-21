@@ -14,6 +14,7 @@
 #include "../common/Packet.hpp"
 #include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
+#include "command/Coin.hpp"
 #include "command/Map.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -23,7 +24,7 @@
 #include "command/Start.hpp"
 
 
-Client::Client(const std::string &address, int port, bool debug)
+Client::Client(const std::string &address, int port, bool debug): _debug(debug)
 {
     _commandFactory.registerCommand(PacketType::MOVE,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });
@@ -39,6 +40,8 @@ Client::Client(const std::string &address, int port, bool debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandStart>(p); });
     _commandFactory.registerCommand(PacketType::SPEED,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSpeed>(p); });
+    _commandFactory.registerCommand(PacketType::COLLECT_COIN,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandCoin>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
@@ -126,6 +129,8 @@ void Client::sendLobbyPackets()
         ClientCommandReady command(currentPlayer->getId(), currentPlayer->isReady());
         Packet packet = command.getPacket();
         this->_socket.sendMessage(packet.getStringData());
+        if (_debug)
+            packet.printBytes();
     }
 }
 void Client::sendGameOverPackets()

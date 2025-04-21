@@ -144,9 +144,9 @@ void SFML::createPlayer(std::shared_ptr<PlayerState> playerState) {
 void SFML::updateMap(GameState &state) {
     std::weak_ptr<PlayerState> currentPlayer = state.getPlayer(state.getCurrentPlayerId());
     if (currentPlayer.expired()) {
-        std::cerr << "Current player not found." << std::endl;
         return;
     }
+
     const float tilesize = static_cast<float>(TILE_SIZE);
     std::vector<Tile> map = currentPlayer.lock()->getMap();
     _mapSprites.clear();

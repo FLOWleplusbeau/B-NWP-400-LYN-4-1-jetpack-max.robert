@@ -10,7 +10,7 @@
 
 PlayerState::PlayerState(int id, int x, int y) : _id(id), _x(x), _y(y),
     _height(P_HEIGHT * P_SCALE), _width(P_WIDTH * P_SCALE), _speed(0),
-    _state(RUN) {}
+    _nbCoins(0), _state(RUN) {}
 PlayerState::~PlayerState() {}
 
 void PlayerState::update(float deltaTime) {
@@ -110,6 +110,10 @@ bool PlayerState::isReady() const {
 void PlayerState::move(int dx, int dy) {
     _x += dx;
     _y += dy;
+}
+
+void PlayerState::addCoin() {
+    _nbCoins++;
 }
 
 void PlayerState::removeTile(int x, int y) {

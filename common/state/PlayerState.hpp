@@ -47,6 +47,7 @@ class PlayerState {
         bool isReady() const;
         State getState() const;
         void move(int dx, int dy);
+        void addCoin();
         const std::vector<Tile> &getMap() const;
         void removeTile(int x, int y);
         struct CollisionInfo {
@@ -63,6 +64,7 @@ class PlayerState {
         int _height;
         float _speed;
         bool _ready;
+        int _nbCoins;
         State _state;
         std::vector<Tile> _map;
 };
