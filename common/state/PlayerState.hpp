@@ -44,6 +44,7 @@ class PlayerState {
         int getWidth() const;
         int getHeight() const;
         int getSpeed() const;
+        int getCoins() const;
         bool isReady() const;
         State getState() const;
         void move(int dx, int dy);

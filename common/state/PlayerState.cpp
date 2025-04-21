@@ -99,6 +99,10 @@ int PlayerState::getHeight() const {
     return _height;
 }
 
+int PlayerState::getCoins() const {
+    return _nbCoins;
+}
+
 PlayerState::State PlayerState::getState() const {
     return _state;
 }

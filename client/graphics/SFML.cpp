@@ -245,6 +245,19 @@ void SFML::renderGame() {
     for (auto &playerPair : _players) {
         playerPair.second->draw(_window);
     }
+    int offsetY = 0;
+    for (auto &playerPair : _players) {
+        sf::Text coins;
+        std::string str = "Player " + std::to_string(playerPair.first) +
+            " Coins: " + std::to_string(playerPair.second->getCoins());
+        coins.setString(str);
+        coins.setFont(_font);
+        coins.setCharacterSize(30);
+        coins.setFillColor(sf::Color::White);
+        coins.setPosition(0, offsetY);
+        _window.draw(coins);
+        offsetY += 40;
+    }
 }
 
 void SFML::renderLobby() {

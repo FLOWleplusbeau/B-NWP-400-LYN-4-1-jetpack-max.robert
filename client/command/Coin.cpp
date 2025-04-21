@@ -7,13 +7,11 @@
 
 
 #include "Coin.hpp"
-#include <iostream>
 #include <memory>
 
 void ClientCommandCoin::apply(GameState &g)
 {
     std::weak_ptr<PlayerState> p = g.getPlayer(_id);
-    std::cout << "Player " << _id << " collected a coin at " << _x << " " << _y  << std::endl;
     if (p.expired())
         return;
 
