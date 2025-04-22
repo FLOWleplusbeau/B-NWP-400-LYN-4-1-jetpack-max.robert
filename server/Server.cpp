@@ -225,7 +225,7 @@ void Server::handleSendPacketsGame() {
         }
     }
 
-    if (allDead) {
+    if (allDead || getGameState().getOffset() > getMapWidth() * TILE_SIZE) {
         endGame();
     }
 }
@@ -414,3 +414,6 @@ GameState &Server::getGameState() {
     return this->_gameState;
 }
 
+int Server::getMapWidth() const {
+    return _mapWidth;
+}

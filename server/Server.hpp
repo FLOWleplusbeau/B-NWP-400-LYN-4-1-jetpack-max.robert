@@ -31,6 +31,7 @@ class Server {
         void removeClient(int index);
         void serverLoop();
         int getServerSocket() const;
+        int getMapWidth() const;
         void broadcastMessage(const std::string &message);
         void broadcastMessageExlude(const std::string &message, int exclude);
         GameState &getGameState();
