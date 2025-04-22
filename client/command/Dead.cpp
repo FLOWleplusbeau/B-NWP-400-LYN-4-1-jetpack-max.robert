@@ -14,5 +14,4 @@ void ClientCommandDead::apply(GameState &g)
     if (player.expired())
         return;
     player.lock()->setState(PlayerState::STUNED);
-    player.lock()->refreshDeathTime();
 }

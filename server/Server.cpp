@@ -212,7 +212,6 @@ void Server::handleSendPacketsGame() {
             PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
             switch (collision.type) {
                 case COIN: {
-                    std::cout << "Player " << player << " collected a coin!" << std::endl;
                     CommandCoin coinCommand(player, collision.x, collision.y);
                     Packet coinPacket = coinCommand.getPacket();
 
@@ -224,13 +223,11 @@ void Server::handleSendPacketsGame() {
                     break;
                 }
                 case ELECTRIC_TRAP: {
-                    std::cout << "Player " << player << " hit an electric trap!" << std::endl;
                     PlayerState::State state = playerState->getState();
                     if (state == PlayerState::State::STUNED || state == PlayerState::State::DEAD) {
                         break;
                     }
                     playerState->setState(PlayerState::State::STUNED);
-                    playerState->refreshDeathTime();
                     CommandDead deadCommand(player);
                     Packet deadPacket = deadCommand.getPacket();
                     this->broadcastMessage(deadPacket.getStringData());
@@ -247,7 +244,6 @@ void Server::handleSendPacketsGame() {
         }
     }
     if (allDead) {
-        std::cout << "All players are dead!" << std::endl;
         int winnerId = -1;
         getGameState().setState(GameState::GAMEOVER);
         getGameState().setWinnerId(winnerId);

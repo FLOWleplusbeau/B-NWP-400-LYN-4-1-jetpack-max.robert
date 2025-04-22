@@ -76,6 +76,15 @@ void PlayerState::setJetpacking(bool jetpacking) {
 }
 
 void PlayerState::setState(State state) {
+    switch (state) {
+        case STUNED:
+            _state = state;
+            refreshDeathTime();
+            break;
+        default:
+            _state = state;
+            break;
+    }
     _state = state;
 }
 
