@@ -1,0 +1,27 @@
+/*
+** EPITECH PROJECT, 2025
+** B-NWP-400-LYN-4-1-jetpack-max.robert
+** File description:
+** End
+*/
+
+#ifndef COMMAND_END_HPP_
+    #define COMMAND_END_HPP_
+
+
+#include "Command.hpp"
+
+class CommandEnd : public Command {
+    public:
+        CommandEnd(Packet &packet);
+        CommandEnd(int id);
+    
+        Packet getPacket() const override;
+    protected:
+        int _id;
+};
+    
+
+
+
+#endif /* !COMMAND_END_HPP_ */

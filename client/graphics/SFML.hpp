@@ -55,6 +55,7 @@ class SFML {
             TrapOrientation orientation;
         };
         std::vector<TrapInfo> _trapInfos;
+        int _winnerId;
 };
 
 #endif //BS_SFML_HPP

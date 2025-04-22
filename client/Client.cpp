@@ -15,6 +15,8 @@
 #include "../common/PacketArena.hpp"
 #include "command/ClientCommand.hpp"
 #include "command/Coin.hpp"
+#include "command/Dead.hpp"
+#include "command/End.hpp"
 #include "command/Map.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -26,29 +28,48 @@
 
 Client::Client(const std::string &address, int port, bool debug): _debug(debug)
 {
-    _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMove>(p); });
-    _commandFactory.registerCommand(PacketType::SET_ID,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSetId>(p); });
-    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandConnectPlayer>(p); });
-    _commandFactory.registerCommand(PacketType::MAP,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandMap>(p); });
-    _commandFactory.registerCommand(PacketType::READY,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandReady>(p); });
-    _commandFactory.registerCommand(PacketType::START,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandStart>(p); });
-    _commandFactory.registerCommand(PacketType::SPEED,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandSpeed>(p); });
-    _commandFactory.registerCommand(PacketType::COLLECT_COIN,
-        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandCoin>(p); });
+    setupFactory();
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
     }
+    std::cout << "Client started connected to " << address << " on port " << port << std::endl;
 }
 
 Client::~Client() {}
+
+void Client::setupFactory() {
+    _commandFactory.registerCommand(PacketType::MOVE,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandMove>(p); });
+    _commandFactory.registerCommand(PacketType::SET_ID,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandSetId>(p); });
+    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::MAP,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandMap>(p); });
+    _commandFactory.registerCommand(PacketType::READY,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandReady>(p); });
+    _commandFactory.registerCommand(PacketType::START,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandStart>(p); });
+    _commandFactory.registerCommand(PacketType::SPEED,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandSpeed>(p); });
+    _commandFactory.registerCommand(PacketType::COLLECT_COIN,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandCoin>(p); });
+    _commandFactory.registerCommand(PacketType::DEAD,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandDead>(p); });
+    _commandFactory.registerCommand(PacketType::END,
+        [](Packet &p) -> std::unique_ptr<ClientCommand>
+        { return std::make_unique<ClientCommandEnd>(p); });
+}
 
 int Client::connectServer(const std::string &address, int port)
 {
@@ -157,6 +178,7 @@ int Client::readConnection()
             command->apply(this->_gameState);
         } else {
             std::cerr << "Unknown command type." << std::endl;
+            packet.printBytes();
         }
         if (_debug)
             packet.printBytes();

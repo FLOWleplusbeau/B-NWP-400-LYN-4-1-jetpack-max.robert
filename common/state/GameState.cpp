@@ -77,6 +77,13 @@ void GameState::setCurrentPlayer(int id) {
     _currentPlayerId = id;
 }
 
+int GameState::getWinnerId() const {
+    return _winnerId;
+}
+void GameState::setWinnerId(int id) {
+    _winnerId = id;
+}
+
 int GameState::getCurrentPlayerId() const {
     return _currentPlayerId;
 }

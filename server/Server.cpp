@@ -11,6 +11,8 @@
 #include "../common/Packet.hpp"
 #include "../common/command/Start.hpp"
 #include "../common/command/Coin.hpp"
+#include "../common/command/Dead.hpp"
+#include "../common/command/End.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -32,21 +34,32 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
     for (auto &client : _clientsList) {
         client = nullptr;
     }
-    _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandMove>(p); });
-    _commandFactory.registerCommand(PacketType::SET_ID,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSetId>(p); });
-    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
-    _commandFactory.registerCommand(PacketType::READY,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandReady>(p); });
-    _commandFactory.registerCommand(PacketType::SPEED,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSpeed>(p); });
+    setupFactory();
+    std::cout << "Server started on port " << port << std::endl;
     loadMap(_mapPath);
-    printMap();
+    if (_debug)
+        printMap();
 }
 
 Server::~Server() {}
+
+void Server::setupFactory() {
+    _commandFactory.registerCommand(PacketType::MOVE,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandMove>(p); });
+    _commandFactory.registerCommand(PacketType::SET_ID,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandSetId>(p); });
+    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::READY,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandReady>(p); });
+    _commandFactory.registerCommand(PacketType::SPEED,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandSpeed>(p); });
+}
 
 void Server::loadMap(const std::string &mapPath) {
     std::ifstream mapFile(mapPath);
@@ -96,7 +109,6 @@ int Server::addClient(int clientFd) {
         if (!_clientsList[i]) {
             _clientsList[i] = std::make_unique<ClientHandler>(clientFd, i);
             _nbClients++;
-            std::cout << "Client added at index " << i << std::endl;
             return i;
         }
     }
@@ -112,7 +124,6 @@ void Server::removeClient(int index) {
     _clientsList[index]->disconnect();
     _clientsList[index].reset();
     _nbClients--;
-    std::cout << "Client removed at index " << index << std::endl;
 }
 
 int Server::getServerSocket() const {
@@ -164,70 +175,146 @@ void Server::handleSendPackets() {
 }
 
 void Server::handleSendPacketsLobby() {
-    std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    auto &playerList = _gameState.getPlayerList();
     size_t playerCount = playerList.size();
     bool allReady = true;
 
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
-            ServerCommandReady readyCommand(player, playerState->isReady());
-            Packet packet = readyCommand.getPacket();
-            this->broadcastMessageExlude(packet.getStringData(), player);
-            if (playerState->isReady() == false)
-                allReady = false;
-            if (_debug)
-                packet.printBytes();
+            processLobbyPlayer(player, playerState, allReady);
         }
     }
+
     if (playerCount >= 2 && allReady) {
-        _gameState.setState(GameState::GAME);
-        CommandStart startGameCommand;
-        Packet packet = startGameCommand.getPacket();
-        this->broadcastMessage(packet.getStringData());
-        if (_debug)
-            packet.printBytes();
+        startGame();
+    }
+}
+
+void Server::processLobbyPlayer(int player, const std::shared_ptr<PlayerState> &playerState, bool &allReady) {
+    ServerCommandReady readyCommand(player, playerState->isReady());
+    Packet packet = readyCommand.getPacket();
+    this->broadcastMessageExlude(packet.getStringData(), player);
+
+    if (!playerState->isReady()) {
+        allReady = false;
+    }
+
+    if (_debug) {
+        packet.printBytes();
+    }
+}
+
+void Server::startGame() {
+    _gameState.setState(GameState::GAME);
+    CommandStart startGameCommand;
+    Packet packet = startGameCommand.getPacket();
+    this->broadcastMessage(packet.getStringData());
+
+    if (_debug) {
+        packet.printBytes();
     }
 }
 
 void Server::handleSendPacketsGame() {
-    std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    auto &playerList = _gameState.getPlayerList();
+    bool allDead = true;
+
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
-            ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
-            Packet packet = moveCommand.getPacket();
-            this->broadcastMessageExlude(packet.getStringData(), player);
-            ServerCommandSpeed speedCommand(player, playerState->getSpeed(),
-                playerState->getState() == PlayerState::State::JETPACK ? 1 : 0);
-            Packet speedPacket = speedCommand.getPacket();
-            this->broadcastMessageExlude(speedPacket.getStringData(), player);
-
-            if (_debug) {
-                packet.printBytes();
-                speedPacket.printBytes();
-            }
-
-            PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
-            switch (collision.type) {
-                case COIN: {
-                    std::cout << "Player " << player << " collected a coin!" << std::endl;
-                    CommandCoin coinCommand(player, collision.x, collision.y);
-                    Packet coinPacket = coinCommand.getPacket();
-
-                    playerState->addCoin();
-                    playerState->removeTile(collision.x, collision.y);
-                    this->broadcastMessage(coinPacket.getStringData());
-                    if (_debug)
-                        coinPacket.printBytes();
-                    break;
-                }
-                case ELECTRIC_TRAP: {
-                    std::cout << "Player " << player << " hit an electric trap!" << std::endl;
-                    break;
-                }
-                default:
-                    break;
-            }
+            processGamePlayer(player, playerState, allDead);
         }
+    }
+
+    if (allDead) {
+        endGame();
+    }
+}
+
+void Server::processGamePlayer(int player, const std::shared_ptr<PlayerState> &playerState, bool &allDead) {
+    sendPlayerMovement(player, playerState);
+    sendPlayerSpeed(player, playerState);
+
+    PlayerState::CollisionInfo collision = playerState->getCollision(_gameState.getOffset());
+    handleCollision(player, playerState, collision);
+
+    if (playerState->getState() != PlayerState::State::DEAD) {
+        allDead = false;
+    }
+}
+
+void Server::sendPlayerMovement(int player, const std::shared_ptr<PlayerState> &playerState) {
+    ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
+    Packet packet = moveCommand.getPacket();
+    this->broadcastMessageExlude(packet.getStringData(), player);
+
+    if (_debug) {
+        packet.printBytes();
+    }
+}
+
+void Server::sendPlayerSpeed(int player, const std::shared_ptr<PlayerState> &playerState) {
+    ServerCommandSpeed speedCommand(player, playerState->getSpeed(),
+        playerState->getState() == PlayerState::State::JETPACK ? 1 : 0);
+    Packet speedPacket = speedCommand.getPacket();
+    this->broadcastMessageExlude(speedPacket.getStringData(), player);
+
+    if (_debug) {
+        speedPacket.printBytes();
+    }
+}
+
+void Server::handleCollision(int player, const std::shared_ptr<PlayerState> &playerState, const PlayerState::CollisionInfo &collision) {
+    switch (collision.type) {
+        case COIN:
+            handleCoinCollision(player, playerState, collision);
+            break;
+        case ELECTRIC_TRAP:
+            handleTrapCollision(player, playerState);
+            break;
+        default:
+            break;
+    }
+}
+
+void Server::handleCoinCollision(int player, const std::shared_ptr<PlayerState> &playerState, const PlayerState::CollisionInfo &collision) {
+    CommandCoin coinCommand(player, collision.x, collision.y);
+    Packet coinPacket = coinCommand.getPacket();
+
+    playerState->addCoin();
+    playerState->removeTile(collision.x, collision.y);
+    this->broadcastMessage(coinPacket.getStringData());
+
+    if (_debug) {
+        coinPacket.printBytes();
+    }
+}
+
+void Server::handleTrapCollision(int player, const std::shared_ptr<PlayerState> &playerState) {
+    if (playerState->getState() == PlayerState::State::STUNED || playerState->getState() == PlayerState::State::DEAD) {
+        return;
+    }
+
+    playerState->setState(PlayerState::State::STUNED);
+    CommandDead deadCommand(player);
+    Packet deadPacket = deadCommand.getPacket();
+    this->broadcastMessage(deadPacket.getStringData());
+
+    if (_debug) {
+        deadPacket.printBytes();
+    }
+}
+
+void Server::endGame() {
+    int winnerId = 0;
+    _gameState.setState(GameState::GAMEOVER);
+    _gameState.setWinnerId(winnerId);
+
+    CommandEnd endCommand(winnerId);
+    Packet endPacket = endCommand.getPacket();
+    this->broadcastMessage(endPacket.getStringData());
+
+    if (_debug) {
+        endPacket.printBytes();
     }
 }
 
@@ -260,34 +347,47 @@ void Server::handleNewConnection() {
         close(clientFd);
         return;
     }
-    ServerCommandSetId setIdCommand(client_index);
-    Packet connectPacket = setIdCommand.getPacket();
-    _clientsList[client_index]->sendMessage(connectPacket.getStringData());
 
-    for (int i = 0; i < MAX_CLIENT; ++i) {
-        if (i == client_index) {
-            continue;
-        }
-        if (_clientsList[i]) {
-            ServerCommandConnectPlayer connectPlayerCommand(i);
-            Packet packet = connectPlayerCommand.getPacket();
-            _clientsList[client_index]->sendMessage(packet.getStringData());
-        }
-    }
-    ServerCommandConnectPlayer connectPlayerCommand(client_index);
-    Packet packet = connectPlayerCommand.getPacket();
-    this->broadcastMessage(packet.getStringData());
+    initializeNewClient(client_index);
+    notifyExistingClients(client_index);
+    notifyNewClient(client_index);
 
     this->_gameState.addPlayer(client_index);
     std::weak_ptr<PlayerState> player = _gameState.getPlayer(client_index);
 
+    sendMapToClient(client_index);
+    if (!player.expired()) {
+        player.lock()->setMap(_map);
+    }
+}
+
+void Server::initializeNewClient(int client_index) {
+    ServerCommandSetId setIdCommand(client_index);
+    Packet connectPacket = setIdCommand.getPacket();
+    _clientsList[client_index]->sendMessage(connectPacket.getStringData());
+}
+
+void Server::notifyExistingClients(int client_index) {
+    for (int i = 0; i < MAX_CLIENT; ++i) {
+        if (i == client_index || !_clientsList[i]) {
+            continue;
+        }
+        ServerCommandConnectPlayer connectPlayerCommand(i);
+        Packet packet = connectPlayerCommand.getPacket();
+        _clientsList[client_index]->sendMessage(packet.getStringData());
+    }
+}
+
+void Server::notifyNewClient(int client_index) {
+    ServerCommandConnectPlayer connectPlayerCommand(client_index);
+    Packet packet = connectPlayerCommand.getPacket();
+    this->broadcastMessage(packet.getStringData());
+}
+
+void Server::sendMapToClient(int client_index) {
     CommandMap mapCommand(_mapWidth, _mapHeight, _mapBuffer);
     Packet mapPacket = mapCommand.getPacket();
     _clientsList[client_index]->sendMessage(mapPacket.getStringData());
-    if (player.expired()) {
-        return;
-    }
-    player.lock()->setMap(_map);
 }
 
 void Server::handleClientMessage(int i) {
@@ -299,8 +399,6 @@ void Server::handleClientMessage(int i) {
     }
 
     _clientsList[i]->getPacketArena().addData(message);
-    if (_debug)
-        std::cout << "Received " << message.size() << " bytes from client." << i << std::endl;
     std::vector<Packet> packets = _clientsList[i]->getPacketArena().getValidPacket();
     for (auto &packet : packets) {
         std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
