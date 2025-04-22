@@ -12,6 +12,7 @@
 #include "../common/command/Start.hpp"
 #include "../common/command/Coin.hpp"
 #include "../common/command/Dead.hpp"
+#include "../common/command/End.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -192,6 +193,7 @@ void Server::handleSendPacketsLobby() {
 
 void Server::handleSendPacketsGame() {
     std::unordered_map<int, std::shared_ptr<PlayerState>> &playerList = _gameState.getPlayerList();
+    bool allDead = true;
     for (const auto &[player, playerState] : playerList) {
         if (_clientsList.at(player)) {
             ServerCommandMove moveCommand(player, playerState->getPositionX(), playerState->getPositionY());
@@ -238,7 +240,21 @@ void Server::handleSendPacketsGame() {
                 default:
                     break;
             }
+            if (playerState->getState() != PlayerState::State::DEAD) {
+                allDead = false;
+            }
         }
+    }
+    if (allDead) {
+        std::cout << "All players are dead!" << std::endl;
+        int winnerId = -1;
+        getGameState().setState(GameState::GAMEOVER);
+        getGameState().setWinnerId(winnerId);
+        CommandEnd endCommand(winnerId);
+        Packet endPacket = endCommand.getPacket();
+        this->broadcastMessage(endPacket.getStringData());
+        if (_debug)
+            endPacket.printBytes();
     }
 }
 

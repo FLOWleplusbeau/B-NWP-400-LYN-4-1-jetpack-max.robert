@@ -16,6 +16,7 @@
 #include "command/ClientCommand.hpp"
 #include "command/Coin.hpp"
 #include "command/Dead.hpp"
+#include "command/End.hpp"
 #include "command/Map.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -45,6 +46,8 @@ Client::Client(const std::string &address, int port, bool debug): _debug(debug)
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandCoin>(p); });
     _commandFactory.registerCommand(PacketType::DEAD,
         [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandDead>(p); });
+    _commandFactory.registerCommand(PacketType::END,
+        [](Packet &p) -> std::unique_ptr<ClientCommand> { return std::make_unique<ClientCommandEnd>(p); });
     if (connectServer(address, port) == -1) {
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);

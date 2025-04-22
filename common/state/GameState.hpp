@@ -24,6 +24,8 @@ class GameState {
         std::unordered_map<int, std::shared_ptr<PlayerState>> &getPlayerList();
         int getCurrentPlayerId() const;
         void setCurrentPlayer(int id);
+        void setWinnerId(int id);
+        int getWinnerId() const;
         float getDeltaTime() const;
         float getOffset() const;
         enum State {
@@ -40,6 +42,7 @@ class GameState {
         void updateDeltaTime();
         double _dt;
         double _offset;
+        int _winnerId;
         std::chrono::time_point<std::chrono::high_resolution_clock> _timepoint;
         int _currentPlayerId;
         std::unordered_map<int, std::shared_ptr<PlayerState>> _playerList;

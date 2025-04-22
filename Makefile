@@ -28,6 +28,7 @@ CLIENT_SRCS		=	client/main.cpp							\
 					common/command/Speed.cpp				\
 					common/command/Coin.cpp					\
 					common/command/Dead.cpp					\
+					common/command/End.cpp					\
 					client/command/ConnectPlayer.cpp		\
 					client/command/Move.cpp					\
 					client/command/Map.cpp					\
@@ -37,6 +38,7 @@ CLIENT_SRCS		=	client/main.cpp							\
 					client/command/Speed.cpp				\
 					client/command/Coin.cpp					\
 					client/command/Dead.cpp					\
+					client/command/End.cpp					\
 					common/Socket.cpp						\
 					common/Packet.cpp						\
 					common/PacketArena.cpp					\
@@ -60,6 +62,7 @@ SERVER_SRCS		=	server/main.cpp							\
 					common/command/Speed.cpp				\
 					common/command/Coin.cpp					\
 					common/command/Dead.cpp					\
+					common/command/End.cpp					\
 					server/command/ConnectPlayer.cpp		\
 					server/command/Move.cpp					\
 					server/command/Map.cpp					\

@@ -17,6 +17,7 @@ enum class PacketType {
     DISCONNECT_PLAYER,
     READY,
     START,
+    END,
     MOVE,
     SPEED,
     COLLECT_COIN,
