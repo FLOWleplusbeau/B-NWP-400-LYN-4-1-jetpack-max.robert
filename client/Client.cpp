@@ -33,6 +33,7 @@ Client::Client(const std::string &address, int port, bool debug): _debug(debug)
         std::cerr << "Failed to connect to server." << std::endl;
         exit(84);
     }
+    std::cout << "Client started connected to " << address << " on port " << port << std::endl;
 }
 
 Client::~Client() {}

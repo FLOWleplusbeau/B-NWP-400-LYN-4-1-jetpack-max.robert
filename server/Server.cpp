@@ -35,6 +35,7 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
         client = nullptr;
     }
     setupFactory();
+    std::cout << "Server started on port " << port << std::endl;
     loadMap(_mapPath);
     if (_debug)
         printMap();
