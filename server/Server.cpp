@@ -230,6 +230,7 @@ void Server::handleSendPacketsGame() {
                         break;
                     }
                     playerState->setState(PlayerState::State::STUNED);
+                    playerState->refreshDeathTime();
                     CommandDead deadCommand(player);
                     Packet deadPacket = deadCommand.getPacket();
                     this->broadcastMessage(deadPacket.getStringData());
