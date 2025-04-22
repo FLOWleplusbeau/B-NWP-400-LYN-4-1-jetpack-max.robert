@@ -28,6 +28,7 @@ class Client {
         void sendGamePackets();
         void sendLobbyPackets();
         void sendGameOverPackets();
+        void setupFactory();
         int  readConnection();
         Socket _socket;
         SFML _app;

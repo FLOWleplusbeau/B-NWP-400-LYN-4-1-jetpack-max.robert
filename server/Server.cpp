@@ -34,22 +34,31 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
     for (auto &client : _clientsList) {
         client = nullptr;
     }
-    _commandFactory.registerCommand(PacketType::MOVE,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandMove>(p); });
-    _commandFactory.registerCommand(PacketType::SET_ID,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSetId>(p); });
-    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandConnectPlayer>(p); });
-    _commandFactory.registerCommand(PacketType::READY,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandReady>(p); });
-    _commandFactory.registerCommand(PacketType::SPEED,
-        [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSpeed>(p); });
+    setupFactory();
     loadMap(_mapPath);
     if (_debug)
         printMap();
 }
 
 Server::~Server() {}
+
+void Server::setupFactory() {
+    _commandFactory.registerCommand(PacketType::MOVE,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandMove>(p); });
+    _commandFactory.registerCommand(PacketType::SET_ID,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandSetId>(p); });
+    _commandFactory.registerCommand(PacketType::CONNECT_PLAYER,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandConnectPlayer>(p); });
+    _commandFactory.registerCommand(PacketType::READY,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandReady>(p); });
+    _commandFactory.registerCommand(PacketType::SPEED,
+        [](Packet &p) -> std::unique_ptr<ServerCommand>
+        { return std::make_unique<ServerCommandSpeed>(p); });
+}
 
 void Server::loadMap(const std::string &mapPath) {
     std::ifstream mapFile(mapPath);

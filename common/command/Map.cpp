@@ -7,7 +7,6 @@
 
 #include "Map.hpp"
 #include <cstring>
-#include <iostream>
 
 CommandMap::CommandMap(Packet &packet) {
     _width = packet.readInt();

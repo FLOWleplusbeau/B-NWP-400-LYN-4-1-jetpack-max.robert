@@ -42,6 +42,7 @@ class Server {
         void handleSendPacketsLobby();
         void handleSendPacketsGame();
         void handleSendPacketsEnd();
+        void setupFactory();
         void loadMap(const std::string &mapPath);
         void printMap();
         Socket                                                  _socket;
