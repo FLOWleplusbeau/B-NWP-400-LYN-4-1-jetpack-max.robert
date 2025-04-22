@@ -15,8 +15,8 @@
     #define P_GRAVITY 2000
     #define P_JUMPFORCE 4000
     #define P_MAXSPEED 1000
-    #define P_WIDTH 134
-    #define P_HEIGHT 133
+    #define P_WIDTH 135
+    #define P_HEIGHT 135
     #define P_SCALE 0.5f
 
 
