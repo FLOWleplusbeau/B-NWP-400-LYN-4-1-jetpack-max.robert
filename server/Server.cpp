@@ -45,7 +45,8 @@ Server::Server(int port, std::string map, bool debug): _mapPath(map), _debug(deb
     _commandFactory.registerCommand(PacketType::SPEED,
         [](Packet &p) -> std::unique_ptr<ServerCommand> { return std::make_unique<ServerCommandSpeed>(p); });
     loadMap(_mapPath);
-    printMap();
+    if (_debug)
+        printMap();
 }
 
 Server::~Server() {}
@@ -98,7 +99,6 @@ int Server::addClient(int clientFd) {
         if (!_clientsList[i]) {
             _clientsList[i] = std::make_unique<ClientHandler>(clientFd, i);
             _nbClients++;
-            std::cout << "Client added at index " << i << std::endl;
             return i;
         }
     }
@@ -114,7 +114,6 @@ void Server::removeClient(int index) {
     _clientsList[index]->disconnect();
     _clientsList[index].reset();
     _nbClients--;
-    std::cout << "Client removed at index " << index << std::endl;
 }
 
 int Server::getServerSocket() const {
@@ -323,8 +322,6 @@ void Server::handleClientMessage(int i) {
     }
 
     _clientsList[i]->getPacketArena().addData(message);
-    if (_debug)
-        std::cout << "Received " << message.size() << " bytes from client." << i << std::endl;
     std::vector<Packet> packets = _clientsList[i]->getPacketArena().getValidPacket();
     for (auto &packet : packets) {
         std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);

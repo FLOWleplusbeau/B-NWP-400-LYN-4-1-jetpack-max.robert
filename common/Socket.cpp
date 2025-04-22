@@ -20,7 +20,6 @@ Socket::Socket() {
     if (this->_fd < 0) {
         throw std::runtime_error("Socket creation error");
     }
-    std::cout << "Socket created: " << this->_fd << std::endl;
 }
 
 Socket::Socket(int sock) : _fd(sock) {
@@ -53,7 +52,6 @@ void Socket::bindPort(int port) {
     }
 
     int opt = 1;
-    std::cout << "Setting socket options: " << this->_fd  << std::endl;
     if (setsockopt(this->_fd , SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
         perror("setsockopt");
         throw std::runtime_error("Failed to set socket options");
@@ -64,7 +62,6 @@ void Socket::bindPort(int port) {
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(port);
 
-    std::cout << "Binding to port: " << port << std::endl;
     if (bind(this->_fd , reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0) {
         perror("bind");
         throw std::runtime_error("Bind error");
