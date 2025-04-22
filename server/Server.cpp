@@ -243,7 +243,7 @@ void Server::handleSendPacketsGame() {
         }
     }
     if (allDead) {
-        int winnerId = -1;
+        int winnerId = 0;
         getGameState().setState(GameState::GAMEOVER);
         getGameState().setWinnerId(winnerId);
         CommandEnd endCommand(winnerId);

@@ -9,4 +9,5 @@
 
 void ClientCommandEnd::apply(GameState &g) {
     g.setState(GameState::State::GAMEOVER);
+    g.setWinnerId(_id);
 }

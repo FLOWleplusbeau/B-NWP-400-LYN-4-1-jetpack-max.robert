@@ -47,7 +47,6 @@ Packet CommandMap::getPacket() const {
 
     packet.writeInt(static_cast<int>(PacketType::MAP));
     int payloadSize = sizeof(int) * 3 + _mapContent.size();
-    std::cout << "Payload size: " << payloadSize << std::endl;
     packet.writeInt(payloadSize);
     packet.writeInt(_width);
     packet.writeInt(_height);

@@ -117,6 +117,7 @@ void SFML::update(GameState &state) {
     updateBackground(state);
     _coinGraphic.update(state.getDeltaTime());
     _trapGraphic.update(state.getDeltaTime());
+    _winnerId = state.getWinnerId();
 }
 
 void SFML::updatePlayers(GameState &state) {
@@ -290,5 +291,19 @@ void SFML::renderLobby() {
 }
 
 void SFML::renderGameOver() {
-    // Implement game over rendering logic here
+    sf::Text text;
+    text.setFont(_font);
+    text.setString("Game Over");
+    text.setCharacterSize(50);
+    text.setFillColor(sf::Color::White);
+    text.setPosition(350, 200);
+    sf::Text winner;
+    std::string str = "Winner: Player " + std::to_string(_winnerId);
+    winner.setFont(_font);
+    winner.setString(str);
+    winner.setCharacterSize(30);
+    winner.setFillColor(sf::Color::White);
+    winner.setPosition(350, 300);
+    _window.draw(text);
+    _window.draw(winner);
 }
