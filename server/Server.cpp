@@ -11,6 +11,7 @@
 #include "../common/Packet.hpp"
 #include "../common/command/Start.hpp"
 #include "../common/command/Coin.hpp"
+#include "../common/command/Dead.hpp"
 #include "command/ConnectPlayer.hpp"
 #include "command/Move.hpp"
 #include "command/Ready.hpp"
@@ -222,6 +223,16 @@ void Server::handleSendPacketsGame() {
                 }
                 case ELECTRIC_TRAP: {
                     std::cout << "Player " << player << " hit an electric trap!" << std::endl;
+                    PlayerState::State state = playerState->getState();
+                    if (state == PlayerState::State::STUNED || state == PlayerState::State::DEAD) {
+                        break;
+                    }
+                    playerState->setState(PlayerState::State::STUNED);
+                    CommandDead deadCommand(player);
+                    Packet deadPacket = deadCommand.getPacket();
+                    this->broadcastMessage(deadPacket.getStringData());
+                    if (_debug)
+                        deadPacket.printBytes();
                     break;
                 }
                 default:

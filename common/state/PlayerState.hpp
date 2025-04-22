@@ -10,6 +10,7 @@
 
 #include <vector>
 #include "../Tile.hpp"
+#include <chrono>
 
     #define P_GRAVITY 2000
     #define P_JUMPFORCE 4000
@@ -51,6 +52,7 @@ class PlayerState {
         void addCoin();
         const std::vector<Tile> &getMap() const;
         void removeTile(int x, int y);
+        void refreshDeathTime();
         struct CollisionInfo {
             int x;
             int y;
@@ -68,6 +70,7 @@ class PlayerState {
         int _nbCoins;
         State _state;
         std::vector<Tile> _map;
+        std::chrono::time_point<std::chrono::high_resolution_clock> _deathTime;
 };
 
 

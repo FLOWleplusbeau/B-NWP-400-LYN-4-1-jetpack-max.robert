@@ -32,6 +32,14 @@ void PlayerState::update(float deltaTime) {
         _y = 0;
         _speed = 0;
     }
+
+    if (_state == STUNED) {
+        auto now = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::seconds>(now - _deathTime).count();
+        if (duration > 1) {
+            _state = DEAD;
+        }
+    }
 }
 
 int PlayerState::getId() const {
@@ -147,4 +155,8 @@ PlayerState::CollisionInfo PlayerState::getCollision(int xOffset) const {
     }
 
     return info;
+}
+
+void PlayerState::refreshDeathTime() {
+    _deathTime = std::chrono::high_resolution_clock::now();
 }

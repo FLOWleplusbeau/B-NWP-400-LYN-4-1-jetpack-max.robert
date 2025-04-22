@@ -41,6 +41,12 @@ void PlayerGraphic::update(std::shared_ptr<PlayerState> pState, float deltaTime)
         case PlayerState::JETPACK:
             animationRow = 1;
             break;
+        case PlayerState::STUNED:
+            animationRow = 3;
+            break;
+        case PlayerState::DEAD:
+            animationRow = 5;
+            break;
         default:
             animationRow = 0;
             break;
