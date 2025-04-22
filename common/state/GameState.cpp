@@ -84,6 +84,23 @@ void GameState::setWinnerId(int id) {
     _winnerId = id;
 }
 
+int GameState::findWinnerId() {
+    int winnerId = 0;
+    int biggestCoins = 0;
+    std::chrono::time_point<std::chrono::high_resolution_clock> latestTime;
+    bool allDead = true;
+    for (const auto &player : _playerList) {
+        if (player.second->getState() != PlayerState::DEAD) {
+            if (player.second->getCoins() > biggestCoins) {
+                biggestCoins = player.second->getCoins();
+                winnerId = player.first;
+            }
+        }
+    }
+    setWinnerId(winnerId);
+    return winnerId;
+}
+
 int GameState::getCurrentPlayerId() const {
     return _currentPlayerId;
 }

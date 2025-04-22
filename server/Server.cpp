@@ -305,7 +305,7 @@ void Server::handleTrapCollision(int player, const std::shared_ptr<PlayerState> 
 }
 
 void Server::endGame() {
-    int winnerId = 0;
+    int winnerId = _gameState.findWinnerId();
     _gameState.setState(GameState::GAMEOVER);
     _gameState.setWinnerId(winnerId);
 

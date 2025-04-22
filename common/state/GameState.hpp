@@ -26,6 +26,7 @@ class GameState {
         void setCurrentPlayer(int id);
         void setWinnerId(int id);
         int getWinnerId() const;
+        int findWinnerId();
         float getDeltaTime() const;
         float getOffset() const;
         enum State {
