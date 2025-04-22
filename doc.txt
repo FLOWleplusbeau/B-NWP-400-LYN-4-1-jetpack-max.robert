@@ -1,140 +1,171 @@
-Network Working Group                                        	Florian Reynaud
+Network Working Group                                         Florian Reynaud
 Category: Informational                                              April 2025
-
 
                      Jetpack Network Protocol Specification
 
 Status of This Memo
 
-This memo provides an informational specification of the
-Jetpack protocol used for client-server communication. This document is not an
-Internet Standards Track specification; it is published for informational
-purposes.
+This memo provides an informational specification of the Jetpack protocol used
+for client-server communication. This document is not an Internet Standards
+Track specification; it is published for informational purposes.
 
 Abstract
 
 This RFC describes the protocol used by Jetpack Game to communicate between
-clients and servers. It data format, packet structure
+clients and servers. It specifies the data format, packet structure, and
 negotiation process.
 
 1. Introduction
 
-Jetpack is a runner game developed by Florian Max and Raphael.
-This document specifies the communication protocol used by the Game to
-synchronize state between clients and servers.
+Jetpack is a runner game developed by Florian Max and Raphael. This document
+specifies the communication protocol used by the game to synchronize state
+between clients and servers.
 
 It is a stateful, packet-based protocol using TCP.
 
 2. Data Types
 
 Common types include:
-- `Int`: 4-bytes long Integer
-- `Float`: 
-- `String`: Int length-prefixed UTF-8
+- `Int`: 4-byte integer
+- `Float`: 4-byte floating-point number
+- `String`: Length-prefixed UTF-8 string (prefix is an `Int`)
 
 3. Packet Structure
 
-Each packet is sent over TCP and has the structure:
+Each packet is sent over TCP and has the following structure:
 
 +------------------+------------------+---------------------+
 | Int Packet ID    | Int Payload Size | Packet Payload      |
 +------------------+------------------+---------------------+
 
-- **Int**: Variable-length integer encoding
-- **Payload**: All the data contained in the packet, it's size is
-given by the **Payload Size**
+- **Packet ID**: Identifies the type of packet
+- **Payload Size**: Size of the payload in bytes
+- **Packet Payload**: The actual data contained in the packet
 
-4. All the Packets
+4. Packet Types
 
-Packet Name: SET_ID
-Packet ID: 0x01
-Fields:
-    -Int: Player ID assigned by the server
-Server -> Assigns a unique ID to a newly connected client
-Client <- Sets current player ID and adds player to game state
+The following packets are used for communication between the server and clients:
 
-Packet Name: CONNECT_PLAYER
-Packet ID: 0x02
-Fields:
-    -Int: Player ID
-Server -> Broadcasts when a new player connects to all clients
-Client <- Adds a new player to the game state
+### SET_ID
+- **Packet ID**: 0x01
+- **Fields**:
+  - `Int`: Player ID assigned by the server
+- **Direction**:
+  - Server → Client: Assigns a unique ID to a newly connected client
+  - Client ← Updates the current player ID and adds the player to the game state
 
-Packet Name: DISCONNECT_PLAYER
-Packet ID: 0x03
-Fields:
-    -Int: Player ID
-Server -> Broadcasts when a player disconnects
-Client <- Removes the player from the game state
+### CONNECT_PLAYER
+- **Packet ID**: 0x02
+- **Fields**:
+  - `Int`: Player ID
+- **Direction**:
+  - Server → Client: Notifies all clients about a new player connection
+  - Client ← Adds the new player to the game state
 
-Packet Name: READY
-Packet ID: 0x04
-Fields:
-    -Int: Player ID
-    -Int: Ready status (0 = not ready, 1 = ready)
-Server <- Updates player ready status in game state
-Client <- Updates player ready status in game state
+### DISCONNECT_PLAYER
+- **Packet ID**: 0x03
+- **Fields**:
+  - `Int`: Player ID
+- **Direction**:
+  - Server → Client: Notifies all clients about a player disconnection
+  - Client ← Removes the player from the game state
 
-Packet Name: START
-Packet ID: 0x05
-Fields:
-    (No fields)
-Server -> Sent when all players are ready to start the game
-Client <- Changes game state from LOBBY to GAME mode
+### READY
+- **Packet ID**: 0x04
+- **Fields**:
+  - `Int`: Player ID
+  - `Int`: Ready status (0 = not ready, 1 = ready)
+- **Direction**:
+  - Server ← Updates the player's ready status in the game state
+  - Client ← Updates the player's ready status in the game state
 
-Packet Name: MOVE
-Packet ID: 0x06
-Fields:
-    -Int: Player ID
-    -Int: X position
-    -Int: Y position
-Server <- Updates player position in game state
-Client <- Updates player position in game state
+### START
+- **Packet ID**: 0x05
+- **Fields**: None
+- **Direction**:
+  - Server → Client: Signals all clients to start the game
+  - Client ← Changes the game state from LOBBY to GAME
 
-Packet Name: SPEED
-Packet ID: 0x07
-Fields:
-    -Int:   Player ID
-    -Float: Player's vertical speed
-    -Int:   Jetpack status (0 = off, 1 = on)
-Server <- Updates player speed and jetpack status
-Client <- Updates player speed and jetpack status
+### MOVE
+- **Packet ID**: 0x06
+- **Fields**:
+  - `Int`: Player ID
+  - `Float`: X position
+  - `Float`: Y position
+- **Direction**:
+  - Server ← Updates the player's position in the game state
+  - Client ← Updates the player's position in the game state
 
-Packet Name: MAP
-Packet ID: 0x09
-Fields:
-    -Int:    Map width
-    -Int:    Map height
-    -String: Map content (layout of coins and traps)
-Server -> Sends map data to client on connection
-Client <- Parses map data and creates game objects
+### SPEED
+- **Packet ID**: 0x07
+- **Fields**:
+  - `Int`: Player ID
+  - `Float`: Player's vertical speed
+  - `Int`: Jetpack status (0 = off, 1 = on)
+- **Direction**:
+  - Server ← Updates the player's speed and jetpack status
+  - Client ← Updates the player's speed and jetpack status
+
+### MAP
+- **Packet ID**: 0x09
+- **Fields**:
+  - `Int`: Map width
+  - `Int`: Map height
+  - `String`: Map content (layout of coins and traps)
+- **Direction**:
+  - Server → Client: Sends the map data to the client upon connection
+  - Client ← Parses the map data and creates game objects
+
+### COLLECT_COIN
+- **Packet ID**: 0x08
+- **Fields**:
+  - `Int`: Player ID
+  - `Int`: X position
+  - `Int`: Y position
+- **Direction**:
+  - Server → Client: Notifies all clients about a coin collection
+  - Client ← Updates the game state to remove the coin
+
+### DEAD
+- **Packet ID**: 0x0A
+- **Fields**:
+  - `Int`: Player ID
+- **Direction**:
+  - Server → Client: Notifies all clients about a player's death
+  - Client ← Updates the player's state to DEAD
+
+### END
+- **Packet ID**: 0x0B
+- **Fields**:
+  - `Int`: Winner ID
+- **Direction**:
+  - Server → Client: Signals the end of the game and announces the winner
+  - Client ← Updates the game state to GAMEOVER
 
 5. Map Format
 
-Maps in Jetpack are stored in .map files, which are plain text files containing
+Maps in Jetpack are stored in `.map` files, which are plain text files containing
 a grid of characters where each character represents a specific game element.
-The map is loaded by the server and transmitted to clients using the MAP
-packet.
+The map is loaded by the server and transmitted to clients using the MAP packet.
 
-The following characters are used in .map files:
-- `_` (underscore): Empty space
+### Map Characters
+- `_`: Empty space
 - `c`: Coin collectible
-- `e`: Environmental hazard/enemy
+- `e`: Environmental hazard (electric trap)
 
-1. Server loads the .map file from the filesystem during initialization
-2. When a client connects and is assigned an ID, the server sends the
-   MAP packet
-3. Client receives the MAP packet and parses the map data
-4. Client creates the corresponding game objects based on the map characters
-5. Game objects are positioned in the game world according to their coordinates
+### Map Workflow
+1. The server loads the `.map` file during initialization.
+2. When a client connects, the server sends the MAP packet.
+3. The client receives the MAP packet and parses the map data.
+4. The client creates game objects based on the map characters.
+5. Game objects are positioned in the game world according to their coordinates.
 
-
-The default map contains empty spaces, coins (c) that can be collected by
-players, and environmental hazards (e) that players must avoid.
-The general layout is designed for a side-scrolling runner game with
-strategic placement of collectibles and obstacles.
+The default map contains empty spaces, coins (`c`) that can be collected by
+players, and environmental hazards (`e`) that players must avoid. The layout is
+designed for a side-scrolling runner game with strategic placement of collectibles
+and obstacles.
 
 Author's Address
 
-Florian Reynaud 
-Lyon, France  
+Florian Reynaud  
+Lyon, France
