@@ -6,6 +6,7 @@
 */
 
 #include "Move.hpp"
+#include <iostream>
 
 CommandMove::CommandMove(Packet &packet) {
     this->_id = packet.readInt();
@@ -24,4 +25,12 @@ Packet CommandMove::getPacket() const {
     packet.writeInt(this->_x);
     packet.writeInt(this->_y);
     return packet;
+}
+
+void CommandMove::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "MOVE: id: " << this->_id << " x: " << this->_x << " y: " << this->_y << std::endl;
 }

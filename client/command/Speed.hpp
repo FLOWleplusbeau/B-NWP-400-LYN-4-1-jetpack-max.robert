@@ -15,6 +15,7 @@
         public:
             ClientCommandSpeed(Packet &packet) : CommandSpeed(packet) {};
             ClientCommandSpeed(int id, float speed, int jumpacking) : CommandSpeed(id, speed, jumpacking) {};
+            void print(bool isSend) const override {CommandSpeed::print(isSend);};
             void apply(GameState &g) override;
     };
 

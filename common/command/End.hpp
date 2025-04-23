@@ -17,10 +17,11 @@ class CommandEnd : public Command {
         CommandEnd(int id);
     
         Packet getPacket() const override;
+        void print(bool isSend) const override;
     protected:
         int _id;
 };
-    
+
 
 
 

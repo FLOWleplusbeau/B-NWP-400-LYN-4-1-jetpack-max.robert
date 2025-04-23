@@ -15,6 +15,7 @@ class ClientCommand {
     public:
         virtual ~ClientCommand() = default;
         virtual void apply(GameState &g) = 0;
+        virtual void print(bool isSend) const = 0 ;
 };
 
     

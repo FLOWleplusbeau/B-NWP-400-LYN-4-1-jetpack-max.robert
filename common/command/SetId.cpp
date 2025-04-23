@@ -6,6 +6,7 @@
 */
 
 #include "SetId.hpp"
+#include <iostream>
 
 CommandSetId::CommandSetId(Packet &packet) {
     this->_id = packet.readInt();
@@ -18,4 +19,12 @@ Packet CommandSetId::getPacket() const {
     packet.writeInt(sizeof(int) * 1);
     packet.writeInt(this->_id);
     return packet;
+}
+
+void CommandSetId::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "SET_ID: id: " << this->_id << std::endl;
 }

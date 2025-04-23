@@ -17,6 +17,7 @@
             CommandReady(int id, int ready);
         
             Packet getPacket() const override;
+            void print(bool isSend) const override;
         protected:
             int _id;
             int _ready;

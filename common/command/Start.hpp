@@ -17,6 +17,7 @@ class CommandStart : public Command {
         CommandStart();
     
         Packet getPacket() const override;
+        void print(bool isSend) const override;
     protected:
 };
 

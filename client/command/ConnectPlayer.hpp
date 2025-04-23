@@ -15,6 +15,7 @@ class ClientCommandConnectPlayer : public CommandConnectPlayer, public ClientCom
     public:
         ClientCommandConnectPlayer(Packet &packet) : CommandConnectPlayer(packet) {};
         ClientCommandConnectPlayer(int id) : CommandConnectPlayer(id) {};
+        void print(bool isSend) const override {CommandConnectPlayer::print(isSend);};
         void apply(GameState &g) override;
 };
 

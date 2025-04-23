@@ -15,6 +15,7 @@
         public:
             ClientCommandCoin(Packet &packet) : CommandCoin(packet) {};
             ClientCommandCoin(int id, float x, float y) : CommandCoin(id, x, y) {};
+            void print(bool isSend) const override {CommandCoin::print(isSend);};
             void apply(GameState &g) override;
     };
     

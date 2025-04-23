@@ -15,6 +15,7 @@ class ClientCommandSetId : public ClientCommand, public CommandSetId {
     public:
         ClientCommandSetId(Packet &packet) : CommandSetId(packet) {};
         ClientCommandSetId(int id) : CommandSetId(id) {};
+        void print(bool isSend) const override {CommandSetId::print(isSend);};
         void apply(GameState &g) override;
 };
 

@@ -27,7 +27,7 @@ class CommandMap : public Command {
         void setMapContent(const std::string &mapContent);
 
         Packet getPacket() const override;
-
+        void print(bool isSend) const override;
     private:
         int _width;
         int _height;

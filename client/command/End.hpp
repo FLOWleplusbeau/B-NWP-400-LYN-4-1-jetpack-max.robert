@@ -15,6 +15,7 @@ class ClientCommandEnd : public ClientCommand, public CommandEnd {
     public:
         ClientCommandEnd(Packet &packet) : CommandEnd(packet) {};
         ClientCommandEnd(int id) : CommandEnd(id) {};
+        void print(bool isSend) const override {CommandEnd::print(isSend);};
         void apply(GameState &g) override;
 };
 

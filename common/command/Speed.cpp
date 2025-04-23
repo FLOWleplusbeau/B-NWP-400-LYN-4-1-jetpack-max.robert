@@ -6,6 +6,7 @@
 */
 
 #include "Speed.hpp"
+#include <iostream>
 
 
 CommandSpeed::CommandSpeed(Packet &packet) {
@@ -23,4 +24,12 @@ Packet CommandSpeed::getPacket() const {
     packet.writeFloat(_speed);
     packet.writeInt(_jumpacking);
     return packet;
+}
+
+void CommandSpeed::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "SPEED: id: " << _id << " speed: " << _speed << " jumpacking: " << _jumpacking << std::endl;
 }

@@ -15,6 +15,7 @@ class ClientCommandMap : public CommandMap, public ClientCommand {
     public:
         ClientCommandMap(Packet &packet) : CommandMap(packet) {};
         ClientCommandMap(int width, int height, const std::string &mapContent) : CommandMap(width, height, mapContent) {};
+        void print(bool isSend) const override {CommandMap::print(isSend);};
         void apply(GameState &g) override;
 };
 

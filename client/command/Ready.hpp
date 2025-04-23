@@ -17,6 +17,7 @@ class ClientCommandReady : public ClientCommand, public CommandReady {
     public:
         ClientCommandReady(Packet &packet) : CommandReady(packet) {};
         ClientCommandReady(int id, int ready) : CommandReady(id, ready) {};
+        void print(bool isSend) const override {CommandReady::print(isSend);};
         void apply(GameState &g) override;
 };
 

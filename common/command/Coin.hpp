@@ -16,6 +16,7 @@ class CommandCoin : public Command {
         CommandCoin(int id, int x, int y);
     
         Packet getPacket() const override;
+        void print(bool isSend) const override;
     protected:
         int _id;
         int _x;

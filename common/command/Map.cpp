@@ -6,6 +6,7 @@
 */
 
 #include "Map.hpp"
+#include <iostream>
 #include <cstring>
 
 CommandMap::CommandMap(Packet &packet) {
@@ -52,4 +53,13 @@ Packet CommandMap::getPacket() const {
     packet.writeString(_mapContent);
 
     return packet;
+}
+
+void CommandMap::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "MAP: width: " << _width << " height: " << _height
+              << " content: " << _mapContent << std::endl;
 }

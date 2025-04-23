@@ -14,7 +14,7 @@ class Command {
     public:
         virtual ~Command() = default;
         virtual Packet getPacket() const = 0;
+        virtual void print(bool isSend) const = 0;
 };
-
 
 #endif /* !COMMAND_HPP_ */

@@ -16,6 +16,7 @@ class ClientCommandStart : public ClientCommand, public CommandStart {
     public:
         ClientCommandStart(Packet &packet) : CommandStart(packet) {};
         ClientCommandStart() : CommandStart() {};
+        void print(bool isSend) const override {CommandStart::print(isSend);};
         void apply(GameState &g) override;
 };
 

@@ -6,6 +6,7 @@
 */
 
 #include "Ready.hpp"
+#include <iostream>
 
 CommandReady::CommandReady(Packet &packet) {
     _id = packet.readInt();
@@ -21,4 +22,12 @@ Packet CommandReady::getPacket() const {
     packet.writeInt(_id);
     packet.writeInt(_ready);
     return packet;
+}
+
+void CommandReady::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "READY: id: " << _id << " ready: " << _ready << std::endl;
 }

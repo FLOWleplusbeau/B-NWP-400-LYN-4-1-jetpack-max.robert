@@ -18,6 +18,7 @@
             CommandSpeed(int id, float speed, int jumpacking);
         
             Packet getPacket() const override;
+            void print(bool isSend) const override;
         protected:
             int _id;
             float   _speed;

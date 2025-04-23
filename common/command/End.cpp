@@ -6,6 +6,7 @@
 */
 
 #include "End.hpp"
+#include <iostream>
 
 CommandEnd::CommandEnd(Packet &packet) {
     _id = packet.readInt();
@@ -18,4 +19,12 @@ Packet CommandEnd::getPacket() const {
     packet.writeInt(sizeof(int));
     packet.writeInt(_id);
     return packet;
+}
+
+void CommandEnd::print(bool isSend) const {
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "END: id: " << _id << std::endl;
 }

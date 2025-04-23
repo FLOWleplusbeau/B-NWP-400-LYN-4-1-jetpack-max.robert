@@ -137,8 +137,8 @@ void Client::sendGamePackets()
         Packet speedPacket = speedCommand.getPacket();
         this->_socket.sendMessage(speedPacket.getStringData());
         if (_debug) {
-            packet.printBytes();
-            speedPacket.printBytes();
+            moveCommand.print(true);
+            speedCommand.print(true);
         }
     }
 }
@@ -151,13 +151,11 @@ void Client::sendLobbyPackets()
         Packet packet = command.getPacket();
         this->_socket.sendMessage(packet.getStringData());
         if (_debug)
-            packet.printBytes();
+            command.print(true);
     }
 }
 void Client::sendGameOverPackets()
-{
-    // Handle game over packets if needed
-}
+{}
 
 int Client::readConnection()
 {
@@ -176,12 +174,14 @@ int Client::readConnection()
 
         if (command) {
             command->apply(this->_gameState);
+            if (_debug) {
+                command->print(false);
+            }
         } else {
             std::cerr << "Unknown command type." << std::endl;
             packet.printBytes();
         }
-        if (_debug)
-            packet.printBytes();
+
     }
     return 0;
 }

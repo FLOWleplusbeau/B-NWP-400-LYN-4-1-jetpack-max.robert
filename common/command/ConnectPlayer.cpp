@@ -6,6 +6,7 @@
 */
 
 #include "ConnectPlayer.hpp"
+#include <iostream>
 
 CommandConnectPlayer::CommandConnectPlayer(Packet &packet) {
     _id = packet.readInt();
@@ -21,4 +22,13 @@ Packet CommandConnectPlayer::getPacket() const
     packet.writeInt(sizeof(int) * 1);
     packet.writeInt(_id);
     return packet;
+}
+
+void CommandConnectPlayer::print(bool isSend) const
+{
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "CONNECT_PLAYER: id: " << _id << std::endl;
 }

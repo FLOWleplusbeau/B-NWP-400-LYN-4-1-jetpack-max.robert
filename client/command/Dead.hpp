@@ -16,6 +16,7 @@ class ClientCommandDead : public CommandDead, public ClientCommand {
     public:
         ClientCommandDead(Packet &packet) : CommandDead(packet) {};
         ClientCommandDead(int id) : CommandDead(id) {};
+        void print(bool isSend) const override {CommandDead::print(isSend);};
         void apply(GameState &g) override;
 };
 

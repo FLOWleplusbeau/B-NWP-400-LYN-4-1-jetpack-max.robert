@@ -7,6 +7,7 @@
 
 
 #include "Coin.hpp"
+#include <iostream>
 
 CommandCoin::CommandCoin(Packet &packet)
 {
@@ -25,4 +26,13 @@ Packet CommandCoin::getPacket() const
     packet.writeInt(_x);
     packet.writeInt(_y);
     return packet;
+}
+
+void CommandCoin::print(bool isSend) const
+{
+    if (isSend)
+        std::cout << "SEND: ";
+    else
+        std::cout << "RECEIVE: ";
+    std::cout << "COIN: id: " << _id << " x: " << _x << " y: " << _y << std::endl;
 }
