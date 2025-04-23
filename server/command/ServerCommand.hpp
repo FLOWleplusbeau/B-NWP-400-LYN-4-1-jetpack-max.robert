@@ -14,6 +14,7 @@ class ServerCommand {
     public:
         virtual ~ServerCommand() = default;
         virtual void apply(Server &s) = 0;
+        virtual void print(bool isSend) const = 0;
 };
 
 #endif /* !SERVERCOMMAND_HPP_ */

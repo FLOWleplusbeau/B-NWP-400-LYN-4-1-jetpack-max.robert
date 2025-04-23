@@ -15,6 +15,7 @@ class ServerCommandSetId : public ServerCommand, public CommandSetId {
     public:
         ServerCommandSetId(Packet &packet) : CommandSetId(packet) {};
         ServerCommandSetId(int id) : CommandSetId(id) {};
+        void print(bool isSend) const override { CommandSetId::print(isSend); };
         void apply(Server &s) override;
 };
 

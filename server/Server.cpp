@@ -200,7 +200,7 @@ void Server::processLobbyPlayer(int player, const std::shared_ptr<PlayerState> &
     }
 
     if (_debug) {
-        packet.printBytes();
+        readyCommand.print(true);
     }
 }
 
@@ -211,7 +211,7 @@ void Server::startGame() {
     this->broadcastMessage(packet.getStringData());
 
     if (_debug) {
-        packet.printBytes();
+        startGameCommand.print(true);
     }
 }
 
@@ -248,7 +248,7 @@ void Server::sendPlayerMovement(int player, const std::shared_ptr<PlayerState> &
     this->broadcastMessageExlude(packet.getStringData(), player);
 
     if (_debug) {
-        packet.printBytes();
+        moveCommand.print(true);
     }
 }
 
@@ -259,7 +259,7 @@ void Server::sendPlayerSpeed(int player, const std::shared_ptr<PlayerState> &pla
     this->broadcastMessageExlude(speedPacket.getStringData(), player);
 
     if (_debug) {
-        speedPacket.printBytes();
+        speedCommand.print(true);
     }
 }
 
@@ -285,7 +285,7 @@ void Server::handleCoinCollision(int player, const std::shared_ptr<PlayerState> 
     this->broadcastMessage(coinPacket.getStringData());
 
     if (_debug) {
-        coinPacket.printBytes();
+        coinCommand.print(true);
     }
 }
 
@@ -300,7 +300,7 @@ void Server::handleTrapCollision(int player, const std::shared_ptr<PlayerState> 
     this->broadcastMessage(deadPacket.getStringData());
 
     if (_debug) {
-        deadPacket.printBytes();
+        deadCommand.print(true);
     }
 }
 
@@ -314,7 +314,7 @@ void Server::endGame() {
     this->broadcastMessage(endPacket.getStringData());
 
     if (_debug) {
-        endPacket.printBytes();
+        endCommand.print(true);
     }
 }
 
@@ -365,6 +365,10 @@ void Server::initializeNewClient(int client_index) {
     ServerCommandSetId setIdCommand(client_index);
     Packet connectPacket = setIdCommand.getPacket();
     _clientsList[client_index]->sendMessage(connectPacket.getStringData());
+
+    if (_debug) {
+        setIdCommand.print(true);
+    }
 }
 
 void Server::notifyExistingClients(int client_index) {
@@ -375,6 +379,10 @@ void Server::notifyExistingClients(int client_index) {
         ServerCommandConnectPlayer connectPlayerCommand(i);
         Packet packet = connectPlayerCommand.getPacket();
         _clientsList[client_index]->sendMessage(packet.getStringData());
+
+        if (_debug) {
+            connectPlayerCommand.print(true);
+        }
     }
 }
 
@@ -382,12 +390,20 @@ void Server::notifyNewClient(int client_index) {
     ServerCommandConnectPlayer connectPlayerCommand(client_index);
     Packet packet = connectPlayerCommand.getPacket();
     this->broadcastMessage(packet.getStringData());
+
+    if (_debug) {
+        connectPlayerCommand.print(true);
+    }
 }
 
 void Server::sendMapToClient(int client_index) {
     CommandMap mapCommand(_mapWidth, _mapHeight, _mapBuffer);
     Packet mapPacket = mapCommand.getPacket();
     _clientsList[client_index]->sendMessage(mapPacket.getStringData());
+
+    if (_debug) {
+        mapCommand.print(true);
+    }
 }
 
 void Server::handleClientMessage(int i) {
@@ -404,6 +420,9 @@ void Server::handleClientMessage(int i) {
         std::unique_ptr<ServerCommand> command = _commandFactory.createCommand(packet);
         if (command) {
             command->apply(*this);
+            if (_debug) {
+                command->print(false);
+            }
         } else {
             std::cerr << "Error: Unknown command type." << std::endl;
         }

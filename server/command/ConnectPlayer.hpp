@@ -16,6 +16,7 @@ class ServerCommandConnectPlayer : public ServerCommand, public CommandConnectPl
         ServerCommandConnectPlayer(Packet &packet) : CommandConnectPlayer(packet) {};
         ServerCommandConnectPlayer(int id) : CommandConnectPlayer(id) {};
         void apply(Server &s) override;
+        void print(bool isSend) const override { CommandConnectPlayer::print(isSend); };
 };
 
 

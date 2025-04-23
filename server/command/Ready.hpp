@@ -15,6 +15,7 @@ class ServerCommandReady : public ServerCommand, public CommandReady {
     public:
         ServerCommandReady(Packet &packet) : CommandReady(packet) {};
         ServerCommandReady(int id, int ready) : CommandReady(id, ready) {};
+        void print(bool isSend) const override { CommandReady::print(isSend); };
         void apply(Server &s) override;
 };
 

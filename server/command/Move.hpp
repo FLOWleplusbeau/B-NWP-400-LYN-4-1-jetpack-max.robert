@@ -15,6 +15,7 @@ class ServerCommandMove : public ServerCommand, public CommandMove {
     public:
         ServerCommandMove(Packet &packet) : CommandMove(packet) {};
         ServerCommandMove(int id, float x, float y) : CommandMove(id, x, y) {};
+        void print(bool isSend) const override { CommandMove::print(isSend); };
         void apply(Server &s) override;
 };
 

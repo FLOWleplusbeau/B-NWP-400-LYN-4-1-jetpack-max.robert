@@ -15,6 +15,7 @@
         public:
             ServerCommandSpeed(Packet &packet) : CommandSpeed(packet) {};
             ServerCommandSpeed(int id, float speed, int jetpacking) : CommandSpeed(id, speed, jetpacking) {};
+            void print(bool isSend) const override { CommandSpeed::print(isSend); };
             void apply(Server &s) override;
     };
 

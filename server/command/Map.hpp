@@ -15,6 +15,7 @@ class ServerCommandMap : public ServerCommand, public CommandMap {
     public:
         ServerCommandMap(Packet &packet) : CommandMap(packet) {};
         ServerCommandMap(int width, int height, const std::string &mapContent) : CommandMap(width, height, mapContent) {};
+        void print(bool isSend) const override { CommandMap::print(isSend); };
         void apply(Server &s) override;
 };
 
