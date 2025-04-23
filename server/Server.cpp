@@ -149,28 +149,28 @@ void Server::broadcastMessageExlude(const std::string &message, int exclude) {
 void Server::serverLoop() {
 
     while (1) {
-        this->handleConnections();
-        this->_gameState.update();
-        this->handleSendPackets();
+        auto now = std::chrono::high_resolution_clock::now();
+        std::chrono::duration<double> elapsed = now - _timepoint;
+        if (elapsed.count() > 1.0/COMM_REFRESH_RATE) {
+            _timepoint = now;
+            this->handleConnections();
+            this->_gameState.update();
+            this->handleSendPackets();
+        }
     }
 }
 
 void Server::handleSendPackets() {
-    auto now = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> elapsed = now - _timepoint;
-    if (elapsed.count() > 0.01) {
-        _timepoint = now;
-        switch (_gameState.getState()) {
-            case GameState::LOBBY:
-                this->handleSendPacketsLobby();
-                break;
-            case GameState::GAME:
-                this->handleSendPacketsGame();
-                break;
-            case GameState::GAMEOVER:
-                this->handleSendPacketsEnd();
-                break;
-        }
+    switch (_gameState.getState()) {
+        case GameState::LOBBY:
+            this->handleSendPacketsLobby();
+            break;
+        case GameState::GAME:
+            this->handleSendPacketsGame();
+            break;
+        case GameState::GAMEOVER:
+            this->handleSendPacketsEnd();
+            break;
     }
 }
 

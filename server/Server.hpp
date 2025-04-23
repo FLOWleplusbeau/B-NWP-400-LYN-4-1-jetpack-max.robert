@@ -20,6 +20,7 @@
     #include "../common/state/GameState.hpp"
     #include "../common/Tile.hpp"
     #define MAX_CLIENT 5
+    #define COMM_REFRESH_RATE 60
 
 class ServerCommand;
 
