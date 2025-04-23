@@ -98,7 +98,7 @@ int Client::run()
 
 int Client::runConnection()
 {
-    std::chrono::milliseconds interval(50);
+    std::chrono::milliseconds interval(1000 / COMM_REFRESH_RATE);
     while (1) {
         std::this_thread::sleep_for(interval);
         sendPackets();

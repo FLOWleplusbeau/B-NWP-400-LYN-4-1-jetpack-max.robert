@@ -14,6 +14,7 @@
 #include "graphics/SFML.hpp"
 #include "../common/CommandFactory.hpp"
 #include "command/ClientCommand.hpp"
+#define COMM_REFRESH_RATE 60
 
 class Client {
     public:
